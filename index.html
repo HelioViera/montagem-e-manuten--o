@@ -1,0 +1,3424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Avaliação Prática Completa - Montagem de PC, BIOS e Windows 11</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(136, 136, 136, 0.5); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 100, 100, 0.8); }
+
+    .win11-spinner {
+      width: 40px; height: 40px;
+      border: 3px solid rgba(0, 103, 192, 0.2);
+      border-top-color: #0067c0;
+      border-radius: 50%;
+      animation: spin 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+    .win11-spinner-white {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .oobe-bg {
+      background: radial-gradient(circle at 15% 20%, #e0efff 0%, #f3f6fb 45%, #e6ecf8 100%);
+    }
+    .mica-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 20px 50px rgba(0, 20, 60, 0.08), 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .setup-phase1-bg {
+      background: linear-gradient(135deg, #004e98 0%, #0078d7 55%, #005a9e 100%);
+    }
+
+    /* Estilo Clássico BIOS Setup Utility */
+    .bios-font {
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .win-btn-primary {
+      background-color: #0067c0;
+      color: white;
+      transition: all 0.15s ease;
+    }
+    .win-btn-primary:hover:not(:disabled) { background-color: #005a9e; }
+    .win-btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .win-btn-primary:disabled { background-color: #cccccc; color: #777777; cursor: not-allowed; }
+
+    .win-btn-secondary {
+      background-color: #fbfbfb;
+      color: #1a1a1a;
+      border: 1px solid #d1d1d1;
+      border-bottom-color: #b5b5b5;
+      transition: all 0.15s ease;
+    }
+    .win-btn-secondary:hover:not(:disabled) { background-color: #f2f2f2; }
+    .win-btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Ajustes para celular / toque ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body { -webkit-tap-highlight-color: transparent; }
+    button, [onclick], select { touch-action: manipulation; }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; } /* evita zoom automático do iOS */
+      #sim-viewport { padding: 0.5rem !important; }
+    }
+    @media (pointer: coarse) {
+      /* aumenta a área de toque das peças na montagem */
+      .exam-hotspot rect, .exam-hotspot circle { stroke-width: 12px !important; }
+      .exam-hotspot:hover rect, .exam-hotspot:hover circle { stroke: transparent; fill: transparent; }
+    }
+
+    @media print {
+      body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body * { visibility: hidden; }
+      #printable-report, #printable-report * { visibility: visible; }
+      #printable-report {
+        position: absolute;
+        left: 0; top: 0; width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+      }
+      .print-expand { max-height: none !important; overflow: visible !important; }
+      .no-print { display: none !important; }
+    }
+
+    /* Animações da Montagem Física do PC */
+    .assembly-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(51, 65, 85, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(51, 65, 85, 0.22) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    .exam-hotspot { cursor: pointer; transition: opacity 0.15s ease; }
+    .exam-hotspot:hover rect, .exam-hotspot:hover circle {
+      stroke: #38bdf8; stroke-width: 2; fill: rgba(56, 189, 248, 0.14);
+    }
+    @keyframes shake-card {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-error { animation: shake-card 0.35s ease-in-out; }
+    @keyframes slide-in-board {
+      0% { opacity: 0; transform: translate(-45px, -35px) scale(0.94); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+    .anim-board { animation: slide-in-board 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes drop-ram {
+      0% { opacity: 0; transform: translateY(-28px); }
+      70% { opacity: 1; transform: translateY(2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .anim-ram { animation: drop-ram 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes seat-ssd {
+      0% { opacity: 0; transform: translate(24px, -12px) rotate(-14deg); }
+      60% { opacity: 1; transform: translate(0, 0) rotate(-6deg); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+    }
+    .anim-ssd { transform-box: fill-box; transform-origin: right center; animation: seat-ssd 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes slide-psu {
+      0% { opacity: 0; transform: translateX(-55px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .anim-psu { animation: slide-psu 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes draw-cable {
+      from { stroke-dashoffset: 650; }
+      to { stroke-dashoffset: 0; }
+    }
+    .cable-animated { stroke-dasharray: 650; stroke-dashoffset: 0; animation: draw-cable 0.85s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+    @keyframes spin-fan {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fan-spinning { transform-box: fill-box; transform-origin: center; animation: spin-fan 0.55s linear infinite; }
+  </style>
+
+</head>
+<body class="min-h-[100dvh] flex flex-col bg-slate-900 text-slate-900">
+
+  <!-- BARRA SUPERIOR DO AMBIENTE DE AVALIAÇÃO -->
+  <header id="sim-topbar" class="bg-slate-950 text-slate-200 px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 z-40">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-sky-600 text-white font-bold text-xs">W11</span>
+      <span class="font-semibold tracking-tight text-white"><span class="sm:hidden">Avaliação Prática</span><span class="hidden sm:inline">Ambiente de Avaliação Prática — Laboratório de Manutenção</span></span>
+      <span id="badge-step" class="hidden px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[11px]">
+        BIOS Setup
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <span id="topbar-student" class="hidden text-slate-400">
+        Aluno: <strong class="text-white" id="display-student-name">-</strong>
+      </span>
+      <span id="topbar-timer" class="hidden font-mono bg-slate-900 px-2.5 py-1 rounded border border-slate-700 text-sky-400">
+        00:00
+      </span>
+
+      <!-- Terminal / CMD -->
+      <button id="btn-cmd-topbar" onclick="openCmd()" title="Abrir Prompt de Comando (Shift + F10)" class="hidden px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs items-center gap-1.5 transition">
+        <span class="font-mono text-sky-400">&gt;_</span>
+        <span>CMD<span class="hidden sm:inline"> (Shift+F10)</span></span>
+      </button>
+
+      <button id="btn-reset-topbar" onclick="confirmResetSim()" class="hidden px-2.5 py-1 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 text-xs transition">
+        Reiniciar Prova
+      </button>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL DO SIMULADOR -->
+  
+  <!-- LISTA SUSPENSA DE PERGUNTAS (5 QUESTÕES DE MÚLTIPLA ESCOLHA - NÍVEL MÉDIO) -->
+  <div id="quiz-dropdown-overlay" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[85] flex items-start justify-center pt-14 pb-4 px-3 sm:px-6 overflow-y-auto pointer-events-auto">
+    <div class="pointer-events-auto w-full max-w-2xl bg-slate-900 text-slate-100 border-2 border-cyan-400/70 rounded-b-2xl rounded-t-md shadow-2xl shadow-cyan-950/60 overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-cyan-950 via-slate-900 to-slate-900 px-4 py-2.5 border-b border-slate-700 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold text-[11px] uppercase tracking-wider" id="quiz-badge">Pergunta 1 de 5</span>
+          <span class="text-xs font-semibold text-cyan-300" id="quiz-topic">Manutenção e Formatação</span>
+        </div>
+        <span class="text-[11px] font-mono text-amber-300">Nível Médio &bull; Obrigatória</span>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <p id="quiz-question-text" class="text-sm font-semibold text-white leading-relaxed"></p>
+
+        <div>
+          <label for="quiz-select" class="block text-[11px] font-medium text-slate-400 mb-1.5">Selecione sua resposta na lista suspensa:</label>
+          <select id="quiz-select" onchange="onQuizSelectChange()" class="w-full bg-slate-950 border border-slate-600 focus:border-cyan-400 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-white outline-none cursor-pointer">
+            <option value="">-- Escolha uma alternativa --</option>
+          </select>
+        </div>
+
+        <div id="quiz-feedback" class="hidden rounded-lg p-3 text-xs leading-relaxed"></div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="quiz-confirm-btn" onclick="submitQuizAnswer()" disabled class="px-5 py-2 rounded-lg text-xs font-bold bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 transition">
+            Confirmar Resposta
+          </button>
+          <button id="quiz-continue-btn" onclick="closeQuizDropdown()" class="hidden px-5 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+            Continuar Avaliação →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="sim-viewport" class="flex-1 relative flex items-center justify-center p-2 sm:p-6 transition-colors duration-300 bg-slate-900">
+    <!-- Renderização dinâmica -->
+  </main>
+
+  <!-- CAIXA DE DIÁLOGO DO SISTEMA -->
+  <div id="win-modal-overlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[1px] z-[70] flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl border border-slate-300 max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+          <span id="win-modal-title" class="text-xs font-semibold text-slate-700">Instalação do Windows</span>
+        </div>
+        <button onclick="closeWinModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1">✕</button>
+      </div>
+      <div class="p-5 flex items-start gap-3.5">
+        <div id="win-modal-icon" class="shrink-0 mt-0.5"></div>
+        <p id="win-modal-message" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+      <div id="win-modal-actions" class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- JANELA DE PROMPT DE COMANDO (Shift + F10) -->
+  <div id="cmd-window" class="hidden fixed inset-0 bg-black/40 z-50 flex items-start sm:items-center justify-center pt-16 sm:pt-3 p-3 overflow-y-auto">
+    <div class="bg-[#0c0c0c] text-[#cccccc] font-mono text-xs sm:text-sm w-full max-w-2xl rounded-t-lg rounded-b shadow-2xl border border-slate-600 overflow-hidden fade-in">
+      <div class="bg-white text-black px-3 py-1.5 flex items-center justify-between select-none">
+        <div class="flex items-center gap-2">
+          <span class="bg-black text-white px-1 text-[10px] font-bold">C:\</span>
+          <span id="cmd-title-text" class="font-sans text-xs font-medium">Administrador: X:\windows\system32\cmd.exe</span>
+        </div>
+        <button onclick="closeCmd()" class="hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded text-xs font-sans transition">✕</button>
+      </div>
+      <div id="cmd-output" class="p-3 h-[min(18rem,50dvh)] overflow-y-auto space-y-1 leading-relaxed" onclick="document.getElementById('cmd-input').focus()">
+        <div>Microsoft Windows [versão 10.0.22631.3007]</div>
+        <div>(c) Microsoft Corporation. Todos os direitos reservados.</div>
+        <div id="cmd-history" class="pt-1"></div>
+        <div class="flex items-center gap-1 pt-1">
+          <span id="cmd-prompt-path">X:\Sources&gt;</span>
+          <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" class="bg-transparent border-none outline-none text-white flex-1 font-mono" onkeydown="handleCmdKey(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JANELA DO EDITOR DO REGISTRO (REGEDIT.EXE) -->
+  <div id="regedit-window" class="hidden fixed inset-0 bg-black/45 z-[60] flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white text-slate-800 w-full max-w-4xl h-[min(500px,88dvh)] rounded-t-lg rounded-b shadow-2xl border border-slate-500 flex flex-col overflow-hidden fade-in">
+      <div class="bg-white px-3 py-1.5 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 4h6v6H4V4zm9 0h6v6h-6V4zM4 13h6v6H4v-6zm10 1h5v5h-5v-5z"/>
+          </svg>
+          <span class="text-xs font-medium text-slate-700">Editor do Registro</span>
+        </div>
+        <button onclick="closeRegedit()" class="hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded text-xs transition">✕</button>
+      </div>
+
+      <div class="bg-[#f5f6f7] px-3 py-1 border-b border-slate-300 flex items-center gap-4 text-xs text-slate-700">
+        <span class="cursor-default hover:bg-sky-100 px-1.5 py-0.5 rounded">Arquivo</span>
+        <div class="relative group">
+          <span tabindex="0" class="cursor-pointer hover:bg-sky-100 px-1.5 py-0.5 rounded">Editar</span>
+          <div class="hidden group-hover:block group-focus-within:block absolute left-0 top-full bg-white border border-slate-300 shadow-lg py-1 w-48 z-20">
+            <button onclick="regCreateNewKey()" class="w-full text-left px-3 py-1.5 hover:bg-sky-100 text-xs">Novo &gt; Chave</button>
+            <button onclick="regCreateNewDword()" class="w-full text-left px-3 py-1.5 hover:bg-sky-100 text-xs">Novo &gt; Valor DWORD (32 bits)</button>
+          </div>
+        </div>
+        <span class="cursor-default hover:bg-sky-100 px-1.5 py-0.5 rounded">Exibir</span>
+        <span class="cursor-default hover:bg-sky-100 px-1.5 py-0.5 rounded">Favoritos</span>
+        <span class="cursor-default hover:bg-sky-100 px-1.5 py-0.5 rounded">Ajuda</span>
+      </div>
+
+      <div class="bg-white px-2 py-1 border-b border-slate-300 flex items-center gap-2">
+        <span class="text-xs text-slate-400">📁</span>
+        <input id="regedit-address-bar" type="text" readonly value="Computador\HKEY_LOCAL_MACHINE\SYSTEM\Setup"
+          class="flex-1 border border-slate-300 px-2 py-0.5 text-xs text-slate-700 bg-slate-50 outline-none font-mono">
+      </div>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 grid-rows-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-none md:grid-cols-12 overflow-hidden">
+        <div id="regedit-tree" oncontextmenu="handleRegTreeContextMenu(event)" class="md:col-span-5 border-b md:border-b-0 md:border-r border-slate-300 p-2 overflow-y-auto text-xs bg-white select-none"></div>
+
+        <div id="regedit-values-pane" oncontextmenu="handleRegValuesContextMenu(event)" class="md:col-span-7 overflow-y-auto bg-white flex flex-col">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 border-b border-slate-300 text-slate-600 sticky top-0">
+              <tr>
+                <th class="py-1.5 px-3 font-normal border-r border-slate-200 w-5/12">Nome</th>
+                <th class="py-1.5 px-3 font-normal border-r border-slate-200 w-3/12">Tipo</th>
+                <th class="py-1.5 px-3 font-normal w-4/12">Dados</th>
+              </tr>
+            </thead>
+            <tbody id="regedit-values-body"></tbody>
+          </table>
+          <div class="flex-1 min-h-[120px] p-4 text-[11px] text-slate-400 flex items-end">
+            Clique com o botão direito (no celular: toque e segure) na pasta ou nesta área para criar Chaves ou Valores DWORD (32 bits). Duplo clique (no celular: toque de novo no valor já selecionado) edita o valor. Também dá para usar o menu Editar.
+          </div>
+        </div>
+      </div>
+
+      <div id="regedit-status-bar" class="bg-[#f0f0f0] px-3 py-1 border-t border-slate-300 text-[11px] text-slate-600 font-mono truncate">
+        Computador\HKEY_LOCAL_MACHINE\SYSTEM\Setup
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU DE CONTEXTO DO REGEDIT -->
+  <div id="reg-context-menu" class="hidden fixed bg-white border border-slate-300 shadow-xl py-1 w-56 text-xs z-[65] rounded-sm">
+    <button id="ctx-new-key" onclick="regCreateNewKey()" class="w-full text-left px-3 py-1.5 hover:bg-[#0078d7] hover:text-white flex items-center justify-between">
+      <span>Novo &gt; Chave</span>
+    </button>
+    <button id="ctx-new-dword" onclick="regCreateNewDword()" class="w-full text-left px-3 py-1.5 hover:bg-[#0078d7] hover:text-white flex items-center justify-between">
+      <span>Novo &gt; Valor DWORD (32 bits)</span>
+    </button>
+    <div class="border-t border-slate-200 my-1"></div>
+    <button id="ctx-rename" onclick="regRenameSelected()" class="w-full text-left px-3 py-1.5 hover:bg-[#0078d7] hover:text-white">
+      Renomear
+    </button>
+    <button id="ctx-delete" onclick="regDeleteSelected()" class="w-full text-left px-3 py-1.5 hover:bg-rose-600 hover:text-white">
+      Excluir
+    </button>
+  </div>
+
+  <!-- MODAL DE EDIÇÃO DE VALOR DWORD (32 BITS) -->
+  <div id="dword-editor-modal" class="hidden fixed inset-0 bg-black/40 z-[75] flex items-center justify-center p-4">
+    <div class="bg-[#f0f0f0] border border-slate-400 shadow-2xl w-full max-w-sm rounded overflow-hidden text-xs">
+      <div class="bg-white px-3 py-2 border-b border-slate-300 flex items-center justify-between">
+        <span class="font-medium text-slate-800">Editar Valor DWORD (32 bits)</span>
+        <button onclick="closeDwordModal()" class="text-slate-500 hover:text-black">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-slate-700 mb-1">Nome do valor:</label>
+          <input id="dword-edit-name" type="text" readonly class="w-full border border-slate-300 bg-slate-200 px-2 py-1 text-slate-700 outline-none">
+        </div>
+        <div class="grid grid-cols-12 gap-3 items-center">
+          <div class="col-span-7">
+            <label class="block text-slate-700 mb-1">Dados do valor:</label>
+            <input id="dword-edit-value" type="text" maxlength="8" class="w-full border border-sky-600 bg-white px-2 py-1 font-mono outline-none">
+          </div>
+          <div class="col-span-5 border border-slate-300 p-2 rounded bg-white/60">
+            <div class="text-[11px] font-semibold text-slate-600 mb-1">Base</div>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="dword-base" value="hex" checked class="accent-sky-600"> Hexadecimal
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer mt-1">
+              <input type="radio" name="dword-base" value="dec" class="accent-sky-600"> Decimal
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-200/70 border-t border-slate-300 flex justify-end gap-2">
+        <button onclick="saveDwordModal()" class="win-btn-secondary px-5 py-1 border-sky-600 font-medium">OK</button>
+        <button onclick="closeDwordModal()" class="win-btn-secondary px-4 py-1">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL PINAGEM F_PANEL (MONTAGEM) -->
+  <div id="fpanel-pinout-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[72] flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 text-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm sm:text-base font-bold text-white">Detalhe: Ligação do Painel Frontal (F_PANEL / JFP1)</h3>
+        <button onclick="document.getElementById('fpanel-pinout-modal').classList.add('hidden')" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        O conector <span class="font-mono text-emerald-300">F_PANEL</span> fica no canto inferior direito da placa-mãe. O pino 10 é ausente (chave guia) para evitar inversão.
+      </p>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+        <div class="grid grid-cols-5 gap-2 text-center font-mono text-xs">
+          <div class="bg-emerald-950/70 border border-emerald-500/50 rounded-lg p-2 text-emerald-300"><div class="text-[10px] opacity-80">Pino 2</div><div class="font-bold">PLED +</div></div>
+          <div class="bg-emerald-950/70 border border-emerald-500/50 rounded-lg p-2 text-emerald-300"><div class="text-[10px] opacity-80">Pino 4</div><div class="font-bold">PLED -</div></div>
+          <div class="bg-cyan-950/80 border border-cyan-400/60 rounded-lg p-2 text-cyan-300"><div class="text-[10px] opacity-80">Pino 6</div><div class="font-bold">POWER SW</div></div>
+          <div class="bg-cyan-950/80 border border-cyan-400/60 rounded-lg p-2 text-cyan-300"><div class="text-[10px] opacity-80">Pino 8</div><div class="font-bold">POWER SW</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-600 flex flex-col justify-center"><div class="text-[10px]">Sem Pino</div><div class="font-bold">Guia</div></div>
+          <div class="bg-amber-950/60 border border-amber-500/50 rounded-lg p-2 text-amber-300"><div class="text-[10px] opacity-80">Pino 1</div><div class="font-bold">HDD +</div></div>
+          <div class="bg-amber-950/60 border border-amber-500/50 rounded-lg p-2 text-amber-300"><div class="text-[10px] opacity-80">Pino 3</div><div class="font-bold">HDD -</div></div>
+          <div class="bg-rose-950/60 border border-rose-500/50 rounded-lg p-2 text-rose-300"><div class="text-[10px] opacity-80">Pino 5</div><div class="font-bold">RESET SW</div></div>
+          <div class="bg-rose-950/60 border border-rose-500/50 rounded-lg p-2 text-rose-300"><div class="text-[10px] opacity-80">Pino 7</div><div class="font-bold">RESET SW</div></div>
+          <div class="bg-slate-800/70 border border-slate-700 rounded-lg p-2 text-slate-400"><div class="text-[10px]">Pino 9</div><div class="font-bold">NC</div></div>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="document.getElementById('fpanel-pinout-modal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MONTAGEM -->
+  <div id="assembly-toast" class="hidden fixed bottom-4 right-4 z-[75] px-3.5 py-2.5 rounded-xl text-xs font-medium text-white shadow-xl flex items-center gap-2 max-w-sm bg-slate-800 border border-cyan-500/40">
+    <span id="assembly-toast-msg"></span>
+  </div>
+
+  <script>
+    /**
+     * ESTADO GLOBAL DA AVALIAÇÃO PRÁTICA
+     * step: -1 = Tela BIOS Setup, 0 = Identificação, 1..9 = Fase 1 Setup, 10..14 = Fase 2 OOBE, 15 = Boletim
+     */
+    const state = {
+      step: 0,
+      studentName: '',
+      studentClass: '',
+      startTime: null,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      score: 100,
+
+      // Estado das 5 Perguntas Teóricas (Lista Suspensa)
+      quiz: {
+        asked: {},
+        correctCount: 0,
+        answers: [],
+        activeQuestion: null
+      },
+
+      // Estado da Montagem Física do PC (Etapa -2)
+      assembly: {
+        currentStep: 0,
+        selectedId: null,
+        shuffledOrder: [],
+        completed: false,
+        errors: 0
+      },
+
+      // Estado da BIOS / UEFI
+      bios: {
+        activeTab: 'Main', // 'Main', 'Advanced', 'Boot', 'Exit'
+        bootOrder: [
+          { id: 'ssd', label: 'Hard Drive: NVMe Kingston 500GB (Unidade 0)' },
+          { id: 'usb', label: 'USB Flash Drive: SanDisk WIN11_BOOT ISO (Unidade 1)' },
+          { id: 'net', label: 'Network Boot: PXE IPv4 Realtek PCIe' }
+        ],
+        savedBootOrder: ['ssd', 'usb', 'net'],
+        selectedExitOption: 0,
+        bootConfiguredCorrectly: false
+      },
+
+      // Hardware e Bypass
+      usbConnected: true,
+      bypassNroActive: false,
+      tpmBypassVerified: false,
+      secureBootBypassVerified: false,
+
+      selections: {
+        language: 'Português (Brasil)',
+        timeFormat: 'Português (Brasil)',
+        keyboard: 'Português (Brasil ABNT2)',
+        edition: 'Windows 11 Pro',
+        licenseAccepted: false,
+        cleanPartitionDone: false,
+        region: 'Brasil',
+        oobeKeyboard: 'Português (Brasil ABNT2)',
+        accountUser: '',
+        securityQuestionsDone: false,
+        privacySettings: {
+          location: true,
+          findMyDevice: true,
+          diagnostics: false,
+          advertising: false
+        }
+      },
+
+      partitions: [
+        { id: 1, drive: 0, name: 'Unidade 0 Partição 1: Reservado pelo Sistema', totalSize: '100,0 MB', freeSpace: '68,0 MB', type: 'Sistema', isUnallocated: false },
+        { id: 2, drive: 0, name: 'Unidade 0 Partição 2', totalSize: '16,0 MB', freeSpace: '16,0 MB', type: 'MSR (Reservado)', isUnallocated: false },
+        { id: 3, drive: 0, name: 'Unidade 0 Partição 3: Windows Antigo', totalSize: '476,0 GB', freeSpace: '280,4 GB', type: 'Primário', isUnallocated: false },
+        { id: 4, drive: 0, name: 'Unidade 0 Partição 4: Recuperação', totalSize: '600,0 MB', freeSpace: '110,0 MB', type: 'Recuperação', isUnallocated: false },
+        { id: 5, drive: 1, name: 'Unidade 1 Partição 1: WIN11_BOOT (USB)', totalSize: '14,9 GB', freeSpace: '8,2 GB', type: 'Primário', isUnallocated: false, isUsb: true }
+      ],
+      selectedPartitionId: 1,
+
+      regedit: {
+        selectedKeyPath: 'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup',
+        selectedValueName: null,
+        editingDwordName: null,
+        keys: {
+          'HKEY_LOCAL_MACHINE': { expanded: true, children: ['SYSTEM'], values: [] },
+          'HKEY_LOCAL_MACHINE\\SYSTEM': { expanded: true, children: ['Setup'], values: [] },
+          'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup': {
+            expanded: true,
+            children: ['Status'],
+            values: [
+              { name: 'CmdLine', type: 'REG_SZ', data: 'setup.exe' },
+              { name: 'SetupType', type: 'REG_DWORD', data: 0 }
+            ]
+          },
+          'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\Status': {
+            expanded: false,
+            children: [],
+            values: [
+              { name: 'AuditBoot', type: 'REG_DWORD', data: 0 }
+            ]
+          }
+        }
+      },
+
+      auditLog: []
+    };
+
+    /**
+     * INICIALIZAÇÃO
+     */
+    function init() {
+      renderStep();
+      document.addEventListener('keydown', (e) => {
+        if (state.quiz && state.quiz.activeQuestion) return;
+        // Atalho Shift+F10 dentro do Windows Setup ou OOBE
+        if (e.shiftKey && e.key === 'F10' && state.step >= 1 && state.step <= 14) {
+          e.preventDefault();
+          openCmd();
+        }
+        // Atalho F10 na tela da BIOS (Salvar e Sair)
+        if (e.key === 'F10' && !e.shiftKey && state.step === -1) {
+          e.preventDefault();
+          promptBiosSaveAndExit();
+        }
+      });
+      // Toque e segure = botão direito (celular/tablet)
+      let lpTimer = null, lpNative = false, lpShownAt = 0;
+      document.addEventListener('contextmenu', () => { lpNative = true; lpShownAt = Date.now(); }, true);
+      document.addEventListener('touchstart', (ev) => {
+        clearTimeout(lpTimer);
+        const el = ev.target.closest && ev.target.closest('[oncontextmenu]');
+        if (!el || ev.touches.length !== 1) return;
+        const p = ev.touches[0];
+        lpNative = false;
+        lpTimer = setTimeout(() => {
+          if (lpNative) return;
+          lpShownAt = Date.now();
+          el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: p.clientX, clientY: p.clientY }));
+        }, 550);
+      }, { passive: true });
+      ['touchend', 'touchmove', 'touchcancel'].forEach(n => document.addEventListener(n, () => clearTimeout(lpTimer), { passive: true }));
+      document.addEventListener('click', () => {
+        if (Date.now() - lpShownAt < 600) return;
+        document.getElementById('reg-context-menu').classList.add('hidden');
+      });
+    }
+
+    function startEvaluation() {
+      const nameVal = document.getElementById('student-name-input').value.trim();
+      const classVal = document.getElementById('student-class-input').value.trim();
+
+      if (!nameVal || !classVal) {
+        showWinModal(
+          'Identificação Obrigatória',
+          'Por favor, preencha seu <strong>Nome Completo</strong> e sua <strong>Turma / Matrícula</strong> antes de iniciar a avaliação prática.',
+          'warning'
+        );
+        return;
+      }
+
+      state.studentName = nameVal;
+      state.studentClass = classVal;
+      state.startTime = Date.now();
+      state.elapsedSeconds = 0;
+      state.score = 100;
+      state.auditLog = [];
+      state.usbConnected = true;
+      state.bypassNroActive = false;
+      state.tpmBypassVerified = false;
+      state.secureBootBypassVerified = false;
+
+      // Reset BIOS
+      state.bios.activeTab = 'Main';
+      state.bios.bootOrder = [
+        { id: 'ssd', label: 'Hard Drive: NVMe Kingston 500GB (Unidade 0)' },
+        { id: 'usb', label: 'USB Flash Drive: SanDisk WIN11_BOOT ISO (Unidade 1)' },
+        { id: 'net', label: 'Network Boot: PXE IPv4 Realtek PCIe' }
+      ];
+      state.bios.savedBootOrder = ['ssd', 'usb', 'net'];
+      state.bios.bootConfiguredCorrectly = false;
+
+      // Reset partições
+      state.partitions = [
+        { id: 1, drive: 0, name: 'Unidade 0 Partição 1: Reservado pelo Sistema', totalSize: '100,0 MB', freeSpace: '68,0 MB', type: 'Sistema', isUnallocated: false },
+        { id: 2, drive: 0, name: 'Unidade 0 Partição 2', totalSize: '16,0 MB', freeSpace: '16,0 MB', type: 'MSR (Reservado)', isUnallocated: false },
+        { id: 3, drive: 0, name: 'Unidade 0 Partição 3: Windows Antigo', totalSize: '476,0 GB', freeSpace: '280,4 GB', type: 'Primário', isUnallocated: false },
+        { id: 4, drive: 0, name: 'Unidade 0 Partição 4: Recuperação', totalSize: '600,0 MB', freeSpace: '110,0 MB', type: 'Recuperação', isUnallocated: false },
+        { id: 5, drive: 1, name: 'Unidade 1 Partição 1: WIN11_BOOT (USB)', totalSize: '14,9 GB', freeSpace: '8,2 GB', type: 'Primário', isUnallocated: false, isUsb: true }
+      ];
+      state.selectedPartitionId = 1;
+
+      // Reset Regedit
+      state.regedit.selectedKeyPath = 'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup';
+      state.regedit.selectedValueName = null;
+      state.regedit.keys = {
+        'HKEY_LOCAL_MACHINE': { expanded: true, children: ['SYSTEM'], values: [] },
+        'HKEY_LOCAL_MACHINE\\SYSTEM': { expanded: true, children: ['Setup'], values: [] },
+        'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup': {
+          expanded: true,
+          children: ['Status'],
+          values: [
+            { name: 'CmdLine', type: 'REG_SZ', data: 'setup.exe' },
+            { name: 'SetupType', type: 'REG_DWORD', data: 0 }
+          ]
+        },
+        'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\Status': {
+          expanded: false,
+          children: [],
+          values: [{ name: 'AuditBoot', type: 'REG_DWORD', data: 0 }]
+        }
+      };
+
+      // Mostrar controles na barra superior
+      document.getElementById('display-student-name').textContent = `${state.studentName} (${state.studentClass})`;
+      document.getElementById('topbar-student').classList.remove('hidden');
+      document.getElementById('topbar-timer').classList.remove('hidden');
+      document.getElementById('badge-step').classList.remove('hidden');
+      document.getElementById('btn-reset-topbar').classList.remove('hidden');
+
+      // CMD só aparece após sair da BIOS e iniciar o boot do Windows
+      document.getElementById('btn-cmd-topbar').classList.add('hidden');
+      document.getElementById('btn-cmd-topbar').classList.remove('flex');
+
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(updateTimer, 1000);
+
+      // Reset Perguntas Teóricas
+      state.quiz.asked = {};
+      state.quiz.correctCount = 0;
+      state.quiz.answers = [];
+      state.quiz.activeQuestion = null;
+      document.getElementById('quiz-dropdown-overlay').classList.add('hidden');
+
+      // Reset Montagem Física
+      state.assembly.currentStep = 0;
+      state.assembly.selectedId = null;
+      state.assembly.completed = false;
+      state.assembly.errors = 0;
+      shuffleAssemblySteps();
+
+      // Inicia na tela de Montagem Física (-2)
+      goToStep(-2);
+    }
+
+    function updateTimer() {
+      state.elapsedSeconds++;
+      const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+      document.getElementById('topbar-timer').textContent = `${mins}:${secs}`;
+    }
+
+    function formatDuration(totalSecs) {
+      const mins = Math.floor(totalSecs / 60);
+      const secs = totalSecs % 60;
+      if (mins === 0) return `${secs} segundos`;
+      return `${mins} min e ${secs} seg`;
+    }
+
+    function recordAudit(stepName, status, detail, penalty = 0) {
+      const last = state.auditLog[state.auditLog.length - 1];
+      if (last && last.stepName === stepName && last.detail === detail) return;
+
+      state.auditLog.push({ stepName, status, detail, penalty });
+      if (penalty > 0) {
+        state.score = Math.max(0, state.score - penalty);
+      }
+    }
+
+    function goToStep(stepNumber) {
+      state.step = stepNumber;
+      const badge = document.getElementById('badge-step');
+      const cmdBtn = document.getElementById('btn-cmd-topbar');
+
+      if (stepNumber === -2) {
+        badge.textContent = `Montagem Física (${state.assembly.currentStep}/11)`;
+        cmdBtn.classList.add('hidden');
+        cmdBtn.classList.remove('flex');
+      } else if (stepNumber === -1) {
+        badge.textContent = 'BIOS Setup Utility';
+        cmdBtn.classList.add('hidden');
+        cmdBtn.classList.remove('flex');
+      } else if (stepNumber >= 1 && stepNumber <= 14) {
+        badge.textContent = `Tela ${stepNumber}/14`;
+        cmdBtn.classList.remove('hidden');
+        cmdBtn.classList.add('flex');
+      } else if (stepNumber === 15) {
+        badge.textContent = 'Concluído';
+        cmdBtn.classList.add('hidden');
+        cmdBtn.classList.remove('flex');
+      }
+      renderStep();
+      if (stepNumber === -1) maybeTriggerQuiz(3);
+      if (stepNumber === 8) maybeTriggerQuiz(4);
+      if (stepNumber === 12) maybeTriggerQuiz(5);
+    }
+
+    function confirmResetSim() {
+      showWinModal(
+        'Reiniciar Avaliação',
+        'Tem certeza que deseja zerar a avaliação atual e retornar à tela de identificação?',
+        'warning',
+        [
+          { label: 'Cancelar', primary: false, onClick: closeWinModal },
+          {
+            label: 'Sim, reiniciar',
+            primary: true,
+            onClick: () => {
+              closeWinModal();
+              if (state.timerInterval) clearInterval(state.timerInterval);
+              ['topbar-student', 'topbar-timer', 'badge-step', 'btn-cmd-topbar', 'btn-reset-topbar'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+              });
+              goToStep(0);
+            }
+          }
+        ]
+      );
+    }
+
+    /**
+     * MODAL SISTEMA
+     */
+    function showWinModal(title, message, type = 'info', buttons = [{ label: 'OK', primary: true, onClick: closeWinModal }]) {
+      document.getElementById('win-modal-title').textContent = title;
+      document.getElementById('win-modal-message').innerHTML = message;
+
+      const iconEl = document.getElementById('win-modal-icon');
+      if (type === 'warning') {
+        iconEl.innerHTML = `<div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg">!</div>`;
+      } else if (type === 'error') {
+        iconEl.innerHTML = `<div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg">✕</div>`;
+      } else {
+        iconEl.innerHTML = `<div class="w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">i</div>`;
+      }
+
+      const actionsEl = document.getElementById('win-modal-actions');
+      actionsEl.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.textContent = btn.label;
+        b.className = btn.primary
+          ? 'win-btn-primary px-5 py-1.5 rounded text-xs font-medium shadow-sm'
+          : 'win-btn-secondary px-5 py-1.5 rounded text-xs font-medium';
+        b.onclick = btn.onClick;
+        actionsEl.appendChild(b);
+      });
+
+      document.getElementById('win-modal-overlay').classList.remove('hidden');
+    }
+
+    function closeWinModal() {
+      document.getElementById('win-modal-overlay').classList.add('hidden');
+    }
+
+    /**
+     * PROMPT DE COMANDO (CMD) - COM CORREÇÃO DO OOBE\BYPASSNRO
+     */
+    function openCmd() {
+      const promptPath = state.step >= 10 ? 'C:\\Windows\\System32>' : 'X:\\Sources>';
+      const titleText = state.step >= 10
+        ? 'Administrador: C:\\Windows\\System32\\cmd.exe'
+        : 'Administrador: X:\\windows\\system32\\cmd.exe';
+
+      document.getElementById('cmd-prompt-path').textContent = promptPath;
+      document.getElementById('cmd-title-text').textContent = titleText;
+      document.getElementById('cmd-window').classList.remove('hidden');
+
+      const input = document.getElementById('cmd-input');
+      input.value = '';
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeCmd() {
+      document.getElementById('cmd-window').classList.add('hidden');
+    }
+
+    function handleCmdKey(e) {
+      if (e.key === 'Enter') {
+        const input = document.getElementById('cmd-input');
+        const rawCmd = input.value.trim();
+        const cmd = rawCmd.toLowerCase();
+        const history = document.getElementById('cmd-history');
+        const currentPrompt = document.getElementById('cmd-prompt-path').textContent;
+
+        const line = document.createElement('div');
+        line.innerHTML = `<span class="text-slate-400">${escapeHtml(currentPrompt)}</span> ${escapeHtml(rawCmd)}`;
+        history.appendChild(line);
+
+        const resp = document.createElement('div');
+        resp.className = 'text-slate-300 mb-2';
+
+        if (cmd === '') {
+          // vazio
+        } else if (cmd === 'regedit' || cmd === 'regedit.exe') {
+          resp.innerHTML = `Iniciando Editor do Registro (regedit.exe)...`;
+          openRegedit();
+        } else if (cmd === 'oobe\\bypassnro' || cmd === 'oobe/bypassnro') {
+          if (state.step < 10) {
+            resp.innerHTML = `'oobe\\bypassnro' não pode ser executado no ambiente WinPE (X:\\Sources). Execute durante a configuração inicial (OOBE).`;
+          } else {
+            state.bypassNroActive = true;
+            resp.innerHTML = `Operação concluída com êxito. Reiniciando serviços OOBE...`;
+            recordAudit('Bypass de Rede OOBE (CMD)', 'ok', 'Executou oobe\\bypassnro com sucesso para habilitar criação de conta local offline.', 0);
+            setTimeout(() => {
+              closeCmd();
+              // CORREÇÃO: A tela de rede é o passo 12 (e não 11)
+              if (state.step === 12) {
+                triggerOobeBypassReboot();
+              } else {
+                renderStep();
+              }
+            }, 900);
+          }
+        } else if (cmd === 'diskpart') {
+          resp.innerHTML = `Microsoft DiskPart versão 10.0.22631.1<br>
+          Disco 0 &nbsp;&nbsp;&nbsp; Online &nbsp;&nbsp;&nbsp; 476 GB &nbsp;&nbsp;&nbsp; GPT: Sim (SSD NVMe)<br>
+          Disco 1 &nbsp;&nbsp;&nbsp; Online &nbsp;&nbsp;&nbsp; 14 GB &nbsp;&nbsp;&nbsp;&nbsp; GPT: Não (Mídia USB)`;
+        } else if (cmd === 'cls') {
+          history.innerHTML = '';
+          resp.innerHTML = '';
+        } else if (cmd === 'exit') {
+          closeCmd();
+        } else if (cmd === 'help') {
+          resp.innerHTML = `Comandos do sistema disponíveis: REGEDIT, DISKPART, CLS, EXIT e scripts OOBE.`;
+        } else {
+          resp.innerHTML = `'${escapeHtml(rawCmd)}' não é reconhecido como um comando interno ou externo, um programa operável ou um arquivo em lotes.`;
+        }
+
+        if (resp.innerHTML) history.appendChild(resp);
+        input.value = '';
+        const out = document.getElementById('cmd-output');
+        out.scrollTop = out.scrollHeight;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    /**
+     * EDITOR DO REGISTRO (REGEDIT.EXE)
+     */
+    function openRegedit() {
+      document.getElementById('regedit-window').classList.remove('hidden');
+      renderRegedit();
+    }
+
+    function closeRegedit() {
+      verifyRegeditBypass();
+      document.getElementById('regedit-window').classList.add('hidden');
+    }
+
+    function renderRegedit() {
+      const treeEl = document.getElementById('regedit-tree');
+      const addrBar = document.getElementById('regedit-address-bar');
+      const statusBar = document.getElementById('regedit-status-bar');
+
+      const fullDisplayPath = 'Computador\\' + state.regedit.selectedKeyPath;
+      addrBar.value = fullDisplayPath;
+      statusBar.textContent = fullDisplayPath;
+
+      let html = `
+        <div class="flex items-center gap-1.5 py-0.5 px-1 text-slate-700 font-medium">
+          <span>💻</span> <span>Computador</span>
+        </div>
+      `;
+
+      function buildTreeHtml(keyPath, depth) {
+        const node = state.regedit.keys[keyPath];
+        if (!node) return '';
+        const parts = keyPath.split('\\');
+        const folderName = parts[parts.length - 1];
+        const isSelected = state.regedit.selectedKeyPath === keyPath;
+        const hasChildren = node.children && node.children.length > 0;
+        const padLeft = depth * 14;
+
+        let str = `
+          <div onclick="selectRegKey('${escapeJsString(keyPath)}')"
+               oncontextmenu="selectRegKey('${escapeJsString(keyPath)}'); handleRegTreeContextMenu(event)"
+               style="padding-left: ${padLeft}px"
+               class="flex items-center gap-1 py-0.5 pr-2 cursor-pointer rounded-xs ${isSelected ? 'bg-[#0078d7] text-white' : 'hover:bg-sky-50 text-slate-800'}">
+            <span onclick="event.stopPropagation(); toggleRegExpand('${escapeJsString(keyPath)}')" class="w-3.5 text-center text-[10px] opacity-80">
+              ${hasChildren ? (node.expanded ? '▾' : '▸') : ''}
+            </span>
+            <span>📁</span>
+            <span class="truncate">${escapeHtml(folderName)}</span>
+          </div>
+        `;
+
+        if (node.expanded && hasChildren) {
+          node.children.forEach(childName => {
+            str += buildTreeHtml(`${keyPath}\\${childName}`, depth + 1);
+          });
+        }
+        return str;
+      }
+
+      html += buildTreeHtml('HKEY_LOCAL_MACHINE', 1);
+      treeEl.innerHTML = html;
+
+      const currentNode = state.regedit.keys[state.regedit.selectedKeyPath];
+      const tbody = document.getElementById('regedit-values-body');
+
+      let rowsHtml = `
+        <tr class="border-b border-slate-100 text-slate-500">
+          <td class="py-1 px-3 flex items-center gap-1.5"><span class="text-sky-600 font-mono text-[10px]">ab</span> (Padrão)</td>
+          <td class="py-1 px-3">REG_SZ</td>
+          <td class="py-1 px-3">(valor não definido)</td>
+        </tr>
+      `;
+
+      if (currentNode && currentNode.values) {
+        currentNode.values.forEach(val => {
+          const isSel = state.regedit.selectedValueName === val.name;
+          const isDword = val.type === 'REG_DWORD';
+          const formattedData = isDword
+            ? `0x${Number(val.data).toString(16).padStart(8, '0')} (${val.data})`
+            : escapeHtml(String(val.data));
+
+          rowsHtml += `
+            <tr onclick="tapRegValue('${escapeJsString(val.name)}')"
+                ondblclick="openDwordEditor('${escapeJsString(val.name)}')"
+                oncontextmenu="selectRegValue('${escapeJsString(val.name)}'); handleRegValuesContextMenu(event)"
+                class="border-b border-slate-100 cursor-pointer ${isSel ? 'bg-[#cce8ff] text-slate-900' : 'hover:bg-slate-50 text-slate-800'}">
+              <td class="py-1 px-3 flex items-center gap-1.5">
+                <span class="font-mono text-[10px] px-0.5 rounded ${isDword ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-700'}">
+                  ${isDword ? '10' : 'ab'}
+                </span>
+                <span>${escapeHtml(val.name)}</span>
+              </td>
+              <td class="py-1 px-3 font-mono text-[11px]">${val.type}</td>
+              <td class="py-1 px-3 font-mono text-[11px]">${formattedData}</td>
+            </tr>
+          `;
+        });
+      }
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function escapeJsString(str) {
+      return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function selectRegKey(keyPath) {
+      state.regedit.selectedKeyPath = keyPath;
+      state.regedit.selectedValueName = null;
+      renderRegedit();
+    }
+
+    function toggleRegExpand(keyPath) {
+      const node = state.regedit.keys[keyPath];
+      if (node) {
+        node.expanded = !node.expanded;
+        renderRegedit();
+      }
+    }
+
+    // Celular: tocar novamente num valor já selecionado abre o editor (equivale ao duplo clique)
+    function tapRegValue(valName) {
+      const wasSelected = state.regedit.selectedValueName === valName;
+      selectRegValue(valName);
+      if (wasSelected && window.matchMedia('(pointer: coarse)').matches) openDwordEditor(valName);
+    }
+
+    function selectRegValue(valName) {
+      state.regedit.selectedValueName = valName;
+      renderRegedit();
+    }
+
+    let regContextTarget = 'key';
+    function handleRegTreeContextMenu(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      regContextTarget = 'key';
+      showRegContextMenu(e.clientX, e.clientY);
+    }
+
+    function handleRegValuesContextMenu(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      regContextTarget = 'value';
+      showRegContextMenu(e.clientX, e.clientY);
+    }
+
+    function showRegContextMenu(x, y) {
+      const menu = document.getElementById('reg-context-menu');
+      menu.style.left = Math.min(x, window.innerWidth - 230) + 'px';
+      menu.style.top = Math.min(y, window.innerHeight - 150) + 'px';
+      menu.classList.remove('hidden');
+    }
+
+    function regCreateNewKey() {
+      document.getElementById('reg-context-menu').classList.add('hidden');
+      const parentPath = state.regedit.selectedKeyPath;
+      const parentNode = state.regedit.keys[parentPath];
+      if (!parentNode) return;
+
+      showPromptInputModal('Nova Chave do Registro', 'Digite o nome da nova chave (pasta):', 'Nova Chave #1', (newName) => {
+        const cleanName = newName.trim();
+        if (!cleanName) return;
+        const newFullPath = `${parentPath}\\${cleanName}`;
+        if (state.regedit.keys[newFullPath]) {
+          showWinModal('Erro no Registro', 'Já existe uma subchave com este nome.', 'error');
+          return;
+        }
+        parentNode.expanded = true;
+        parentNode.children.push(cleanName);
+        state.regedit.keys[newFullPath] = { expanded: true, children: [], values: [] };
+        state.regedit.selectedKeyPath = newFullPath;
+        state.regedit.selectedValueName = null;
+        renderRegedit();
+        verifyRegeditBypass();
+      });
+    }
+
+    function regCreateNewDword() {
+      document.getElementById('reg-context-menu').classList.add('hidden');
+      const currentNode = state.regedit.keys[state.regedit.selectedKeyPath];
+      if (!currentNode) return;
+
+      showPromptInputModal('Novo Valor DWORD (32 bits)', 'Digite o nome do novo valor DWORD:', 'Novo Valor #1', (valName) => {
+        const cleanName = valName.trim();
+        if (!cleanName) return;
+        if (currentNode.values.some(v => v.name.toLowerCase() === cleanName.toLowerCase())) {
+          showWinModal('Erro no Registro', 'Já existe um valor com este nome nesta chave.', 'error');
+          return;
+        }
+        currentNode.values.push({ name: cleanName, type: 'REG_DWORD', data: 0 });
+        state.regedit.selectedValueName = cleanName;
+        renderRegedit();
+        verifyRegeditBypass();
+      });
+    }
+
+    function regRenameSelected() {
+      document.getElementById('reg-context-menu').classList.add('hidden');
+      if (regContextTarget === 'value' && state.regedit.selectedValueName) {
+        const node = state.regedit.keys[state.regedit.selectedKeyPath];
+        const valObj = node?.values.find(v => v.name === state.regedit.selectedValueName);
+        if (!valObj) return;
+
+        showPromptInputModal('Renomear Valor', 'Novo nome para o valor:', valObj.name, (newName) => {
+          const clean = newName.trim();
+          if (clean) {
+            valObj.name = clean;
+            state.regedit.selectedValueName = clean;
+            renderRegedit();
+            verifyRegeditBypass();
+          }
+        });
+      } else {
+        const path = state.regedit.selectedKeyPath;
+        if (['HKEY_LOCAL_MACHINE', 'HKEY_LOCAL_MACHINE\\SYSTEM', 'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup', 'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\Status'].includes(path)) {
+          showWinModal('Editor do Registro', 'Não é possível renomear chaves nativas protegidas do sistema.', 'error');
+          return;
+        }
+        const parts = path.split('\\');
+        const oldName = parts.pop();
+        const parentPath = parts.join('\\');
+        showPromptInputModal('Renomear Chave', 'Novo nome para a chave:', oldName, (newName) => {
+          const clean = newName.trim();
+          if (!clean || clean === oldName) return;
+          const newPath = `${parentPath}\\${clean}`;
+          state.regedit.keys[newPath] = state.regedit.keys[path];
+          delete state.regedit.keys[path];
+          const pNode = state.regedit.keys[parentPath];
+          pNode.children = pNode.children.map(c => c === oldName ? clean : c);
+          state.regedit.selectedKeyPath = newPath;
+          renderRegedit();
+          verifyRegeditBypass();
+        });
+      }
+    }
+
+    function regDeleteSelected() {
+      document.getElementById('reg-context-menu').classList.add('hidden');
+      if (regContextTarget === 'value' && state.regedit.selectedValueName) {
+        const node = state.regedit.keys[state.regedit.selectedKeyPath];
+        if (node) {
+          node.values = node.values.filter(v => v.name !== state.regedit.selectedValueName);
+          state.regedit.selectedValueName = null;
+          renderRegedit();
+          verifyRegeditBypass();
+        }
+      } else {
+        const path = state.regedit.selectedKeyPath;
+        if (['HKEY_LOCAL_MACHINE', 'HKEY_LOCAL_MACHINE\\SYSTEM', 'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup', 'HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\Status'].includes(path)) {
+          showWinModal('Editor do Registro', 'Não é possível excluir chaves essenciais do sistema.', 'error');
+          return;
+        }
+        const parts = path.split('\\');
+        const targetName = parts.pop();
+        const parentPath = parts.join('\\');
+        delete state.regedit.keys[path];
+        const pNode = state.regedit.keys[parentPath];
+        pNode.children = pNode.children.filter(c => c !== targetName);
+        state.regedit.selectedKeyPath = parentPath;
+        renderRegedit();
+        verifyRegeditBypass();
+      }
+    }
+
+    function openDwordEditor(valName) {
+      const node = state.regedit.keys[state.regedit.selectedKeyPath];
+      const valObj = node?.values.find(v => v.name === valName);
+      if (!valObj || valObj.type !== 'REG_DWORD') return;
+
+      state.regedit.editingDwordName = valName;
+      document.getElementById('dword-edit-name').value = valName;
+      document.getElementById('dword-edit-value').value = valObj.data;
+      document.getElementById('dword-editor-modal').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('dword-edit-value');
+        inp.focus();
+        inp.select();
+      }, 40);
+    }
+
+    function closeDwordModal() {
+      document.getElementById('dword-editor-modal').classList.add('hidden');
+    }
+
+    function saveDwordModal() {
+      const node = state.regedit.keys[state.regedit.selectedKeyPath];
+      const valObj = node?.values.find(v => v.name === state.regedit.editingDwordName);
+      if (valObj) {
+        const raw = document.getElementById('dword-edit-value').value.trim();
+        const parsed = parseInt(raw, 10);
+        valObj.data = isNaN(parsed) ? 0 : parsed;
+      }
+      closeDwordModal();
+      renderRegedit();
+      verifyRegeditBypass();
+    }
+
+    function verifyRegeditBypass() {
+      const labConfigNode = state.regedit.keys['HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\LabConfig'];
+      if (!labConfigNode) {
+        state.tpmBypassVerified = false;
+        state.secureBootBypassVerified = false;
+        return;
+      }
+
+      const tpmVal = labConfigNode.values.find(v => v.name === 'BypassTPMCheck' && v.type === 'REG_DWORD' && Number(v.data) === 1);
+      const sbVal = labConfigNode.values.find(v => v.name === 'BypassSecureBootCheck' && v.type === 'REG_DWORD' && Number(v.data) === 1);
+
+      state.tpmBypassVerified = Boolean(tpmVal);
+      state.secureBootBypassVerified = Boolean(sbVal);
+
+      if (state.tpmBypassVerified && state.secureBootBypassVerified) {
+        recordAudit(
+          'Bypass de Hardware (Regedit)',
+          'ok',
+          'Criou a chave LabConfig e definiu BypassTPMCheck=1 e BypassSecureBootCheck=1 corretamente.',
+          0
+        );
+      }
+    }
+
+    function showPromptInputModal(title, label, defaultValue, onConfirm) {
+      const msgHtml = `
+        <div class="space-y-2">
+          <div class="text-xs text-slate-700">${label}</div>
+          <input id="custom-prompt-field" type="text" value="${escapeHtml(defaultValue)}"
+            class="w-full border border-sky-600 rounded px-2.5 py-1.5 text-xs font-mono outline-none">
+        </div>
+      `;
+      showWinModal(title, msgHtml, 'info', [
+        { label: 'Cancelar', primary: false, onClick: closeWinModal },
+        {
+          label: 'OK',
+          primary: true,
+          onClick: () => {
+            const val = document.getElementById('custom-prompt-field').value;
+            closeWinModal();
+            onConfirm(val);
+          }
+        }
+      ]);
+      setTimeout(() => {
+        const f = document.getElementById('custom-prompt-field');
+        if (f) {
+          f.focus();
+          f.select();
+          f.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              const val = f.value;
+              closeWinModal();
+              onConfirm(val);
+            }
+          };
+        }
+      }, 40);
+    }
+
+    /**
+     * RENDERIZAÇÃO DAS TELAS DO SIMULADOR
+     */
+    function renderStep() {
+      const viewport = document.getElementById('sim-viewport');
+      viewport.style.background = '';
+
+      if (state.step === -2) {
+        viewport.className = 'flex-1 relative flex items-center justify-center p-2 sm:p-4 bg-slate-950 text-slate-100';
+      } else if (state.step === -1) {
+        viewport.className = 'flex-1 relative flex items-center justify-center p-2 sm:p-6 bg-[#060913]';
+      } else if (state.step === 0) {
+        viewport.className = 'flex-1 relative flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950';
+      } else if (state.step >= 1 && state.step <= 9) {
+        viewport.className = 'flex-1 relative flex items-center justify-center p-2 sm:p-6 setup-phase1-bg';
+      } else if (state.step >= 10 && state.step <= 14) {
+        viewport.className = 'flex-1 relative flex items-center justify-center p-3 sm:p-6 oobe-bg';
+      } else if (state.step === 15) {
+        viewport.className = 'flex-1 relative flex items-center justify-center p-3 sm:p-6 bg-cover bg-center';
+        viewport.style.background = 'radial-gradient(circle at 50% 45%, #1e40af 0%, #0f172a 75%, #020617 100%)';
+      }
+
+      switch (state.step) {
+        case -2: renderAssemblyScreen(viewport); break;
+        case -1: renderBiosScreen(viewport); break;
+        case 0: renderIntroScreen(viewport); break;
+        case 1: renderStep1Language(viewport); break;
+        case 2: renderStep2InstallNow(viewport); break;
+        case 3: renderStep3ProductKey(viewport); break;
+        case 4: renderStep4Edition(viewport); break;
+        case 5: renderStep5HardwareBlock(viewport); break;
+        case 6: renderStep6LicenseTerms(viewport); break;
+        case 7: renderStep7InstallType(viewport); break;
+        case 8: renderStep8Partitions(viewport); break;
+        case 9: renderStep9InstallingProgress(viewport); break;
+        case 10: renderStep10OobeRegion(viewport); break;
+        case 11: renderStep11OobeKeyboard(viewport); break;
+        case 12: renderStep12OobeNetwork(viewport); break;
+        case 13: renderStep13OobeLocalAccount(viewport); break;
+        case 14: renderStep14OobePrivacy(viewport); break;
+        case 15: renderStep15FinalReport(viewport); break;
+      }
+    }
+
+    /**
+     * TELA -1: BIOS / UEFI SETUP UTILITY (ORDEM DE BOOT + SALVAR E SAIR)
+     */
+    function renderBiosScreen(container) {
+      const tabs = ['Main', 'Advanced', 'Boot', 'Exit'];
+      const tabButtons = tabs.map(t => {
+        const active = state.bios.activeTab === t;
+        return `
+          <button onclick="setBiosTab('${t}')"
+            class="px-4 py-1.5 text-xs sm:text-sm font-bold tracking-wide transition ${active ? 'bg-[#c0c0c0] text-[#000084]' : 'text-[#c0c0c0] hover:bg-white/10'}">
+            ${t}
+          </button>
+        `;
+      }).join('');
+
+      let mainPaneHtml = '';
+      let helpPaneHtml = '';
+
+      if (state.bios.activeTab === 'Main') {
+        mainPaneHtml = `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="text-white font-bold border-b border-blue-400/40 pb-1">System Overview</div>
+            <div class="grid grid-cols-2 gap-y-2">
+              <span class="text-sky-200">BIOS Version:</span><span class="text-white">2404 x64 (UEFI/CSM)</span>
+              <span class="text-sky-200">Build Date:</span><span class="text-white">09/14/2026</span>
+              <span class="text-sky-200">Processor:</span><span class="text-white">Intel(R) Core(TM) i5-7400 @ 3.00GHz</span>
+              <span class="text-sky-200">Total Memory:</span><span class="text-white">8192 MB (DDR4-2400)</span>
+            </div>
+            <div class="text-white font-bold border-b border-blue-400/40 pb-1 pt-3">Storage &amp; USB Information</div>
+            <div class="grid grid-cols-2 gap-y-2">
+              <span class="text-sky-200">M.2_1 Slot:</span><span class="text-white">NVMe Kingston 500GB</span>
+              <span class="text-sky-200">USB Port 1:</span>
+              <span class="${state.usbConnected ? 'text-emerald-300 font-bold' : 'text-rose-300'}">
+                ${state.usbConnected ? 'SanDisk 16GB (WIN11_BOOT ISO)' : 'Not Detected'}
+              </span>
+            </div>
+          </div>
+        `;
+        helpPaneHtml = `
+          <div class="text-white font-bold border-b border-blue-400/40 pb-1 mb-2">Item Specific Help</div>
+          <p class="text-xs text-sky-100 leading-relaxed">
+            Exibe as especificações de hardware detectadas pela placa-mãe.<br><br>
+            Para dar boot pelo pendrive de instalação do Windows 11, navegue até a aba <strong>Boot</strong> e configure a prioridade de inicialização.
+          </p>
+        `;
+      } else if (state.bios.activeTab === 'Advanced') {
+        mainPaneHtml = `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="text-white font-bold border-b border-blue-400/40 pb-1">Trusted Computing &amp; Security</div>
+            <div class="flex justify-between py-1">
+              <span class="text-sky-200">TPM 2.0 Device Found:</span>
+              <span class="text-amber-300 font-bold">[Disabled / Not Supported]</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-sky-200">Secure Boot State:</span>
+              <span class="text-amber-300 font-bold">[Disabled]</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-sky-200">SATA / NVMe Mode:</span>
+              <span class="text-white">[AHCI]</span>
+            </div>
+          </div>
+        `;
+        helpPaneHtml = `
+          <div class="text-white font-bold border-b border-blue-400/40 pb-1 mb-2">Item Specific Help</div>
+          <p class="text-xs text-sky-100 leading-relaxed">
+            Este equipamento possui hardware legado sem suporte ativo a TPM 2.0 e Secure Boot.<br><br>
+            Essas opções estão bloqueadas no firmware e precisarão ser contornadas via Registro durante o Setup.
+          </p>
+        `;
+      } else if (state.bios.activeTab === 'Boot') {
+        const orderLabels = ['1st Boot Device', '2nd Boot Device', '3rd Boot Device'];
+        const bootItemsHtml = state.bios.bootOrder.map((dev, idx) => {
+          const isUsb = dev.id === 'usb';
+          const displayLabel = isUsb && !state.usbConnected
+            ? 'USB Flash Drive: [No Media Inserted]'
+            : dev.label;
+
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 border ${idx === 0 ? 'border-amber-300 bg-[#0000a8]' : 'border-blue-400/40 bg-[#000070]'}">
+              <div>
+                <div class="text-[11px] text-amber-300 font-bold">${orderLabels[idx]}</div>
+                <div class="text-xs sm:text-sm text-white font-semibold mt-0.5">${displayLabel}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="moveBootDevice(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                  class="px-2.5 py-1 bg-[#c0c0c0] text-black font-bold text-xs disabled:opacity-35 hover:bg-white">
+                  + (Subir)
+                </button>
+                <button onclick="moveBootDevice(${idx}, 1)" ${idx === state.bios.bootOrder.length - 1 ? 'disabled' : ''}
+                  class="px-2.5 py-1 bg-[#c0c0c0] text-black font-bold text-xs disabled:opacity-35 hover:bg-white">
+                  - (Descer)
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        mainPaneHtml = `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="text-white font-bold border-b border-blue-400/40 pb-1">Boot Option Priorities</div>
+            <p class="text-xs text-sky-200">Defina qual dispositivo será carregado primeiro ao ligar o computador:</p>
+            <div class="space-y-2 pt-1">
+              ${bootItemsHtml}
+            </div>
+          </div>
+        `;
+        helpPaneHtml = `
+          <div class="text-white font-bold border-b border-blue-400/40 pb-1 mb-2">Item Specific Help</div>
+          <p class="text-xs text-sky-100 leading-relaxed">
+            Use os botões <strong>+ (Subir)</strong> e <strong>- (Descer)</strong> para colocar a mídia de instalação (<strong>USB Flash Drive - WIN11_BOOT ISO</strong>) como <strong>1st Boot Device</strong>.<br><br>
+            Em seguida, vá para a aba <strong>Exit</strong> (ou pressione <strong>F10</strong>) para salvar as alterações e reiniciar.
+          </p>
+        `;
+      } else if (state.bios.activeTab === 'Exit') {
+        mainPaneHtml = `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="text-white font-bold border-b border-blue-400/40 pb-1">Exit Options</div>
+            <div class="space-y-2 pt-2">
+              <button onclick="promptBiosSaveAndExit()"
+                class="w-full text-left px-3 py-2.5 bg-[#c0c0c0] text-[#000084] font-bold hover:bg-white transition flex items-center justify-between">
+                <span>Save Changes and Exit (F10)</span>
+                <span class="text-[11px]">[Enter]</span>
+              </button>
+
+              <button onclick="promptBiosDiscardAndExit()"
+                class="w-full text-left px-3 py-2.5 border border-blue-400/40 text-white hover:bg-white/10 transition flex items-center justify-between">
+                <span>Discard Changes and Exit (ESC)</span>
+                <span class="text-[11px]">[Enter]</span>
+              </button>
+            </div>
+          </div>
+        `;
+        helpPaneHtml = `
+          <div class="text-white font-bold border-b border-blue-400/40 pb-1 mb-2">Item Specific Help</div>
+          <p class="text-xs text-sky-100 leading-relaxed">
+            <strong>Save Changes and Exit:</strong> Grava a nova ordem de boot na CMOS/NVRAM e reinicia o computador aplicando a sequência escolhida.<br><br>
+            <strong>Discard Changes and Exit:</strong> Reinicia descartando qualquer alteração feita na ordem de boot.
+          </p>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="w-full max-w-4xl bg-[#000084] border-4 border-[#c0c0c0] shadow-2xl text-white bios-font overflow-hidden fade-in">
+          <!-- Cabeçalho BIOS -->
+          <div class="bg-[#c0c0c0] text-[#000084] px-4 py-1.5 text-center font-bold text-xs sm:text-sm tracking-wider">
+            Aptio Setup Utility - Copyright (C) 2026 American Megatrends, Inc.
+          </div>
+
+          <!-- Barra de Abas -->
+          <div class="bg-[#000060] px-2 pt-1 border-b-2 border-[#c0c0c0] flex items-center gap-1 overflow-x-auto">
+            ${tabButtons}
+          </div>
+
+          <!-- Corpo Dividido -->
+          <div class="grid grid-cols-1 md:grid-cols-12 min-h-[360px]">
+            <div class="md:col-span-8 p-4 sm:p-5 border-b md:border-b-0 md:border-r-2 border-[#c0c0c0]">
+              ${mainPaneHtml}
+            </div>
+            <div class="md:col-span-4 p-4 bg-[#000072]">
+              ${helpPaneHtml}
+            </div>
+          </div>
+
+          <!-- Rodapé Legenda de Teclas -->
+          <div class="bg-[#c0c0c0] text-[#000084] px-4 py-1.5 text-[11px] font-bold flex flex-wrap items-center justify-between gap-2">
+            <span>←→: Select Screen | ↑↓: Select Item | +/-: Change Opt.</span>
+            <span>F10: Save &amp; Exit | ESC: Exit</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function setBiosTab(tabName) {
+      state.bios.activeTab = tabName;
+      renderStep();
+    }
+
+    function moveBootDevice(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= state.bios.bootOrder.length) return;
+      const temp = state.bios.bootOrder[index];
+      state.bios.bootOrder[index] = state.bios.bootOrder[targetIndex];
+      state.bios.bootOrder[targetIndex] = temp;
+      renderStep();
+    }
+
+    function promptBiosSaveAndExit() {
+      showWinModal(
+        'Save & Exit Setup',
+        'Deseja salvar as alterações de configuração na BIOS e reiniciar o computador agora?',
+        'info',
+        [
+          { label: 'No (Cancelar)', primary: false, onClick: closeWinModal },
+          {
+            label: 'Yes (Salvar e Reiniciar)',
+            primary: true,
+            onClick: () => {
+              closeWinModal();
+              state.bios.savedBootOrder = state.bios.bootOrder.map(d => d.id);
+              executeBiosReboot();
+            }
+          }
+        ]
+      );
+    }
+
+    function promptBiosDiscardAndExit() {
+      showWinModal(
+        'Quit Without Saving',
+        'Sair da BIOS sem salvar as alterações?',
+        'warning',
+        [
+          { label: 'No', primary: false, onClick: closeWinModal },
+          {
+            label: 'Yes',
+            primary: true,
+            onClick: () => {
+              closeWinModal();
+              executeBiosReboot();
+            }
+          }
+        ]
+      );
+    }
+
+    function executeBiosReboot() {
+      const firstBootId = state.bios.savedBootOrder[0];
+
+      // Verifica se o primeiro dispositivo salvo é o USB e se o pendrive está conectado
+      if (firstBootId === 'usb' && state.usbConnected) {
+        state.bios.bootConfiguredCorrectly = true;
+        recordAudit(
+          '0. Configuração de Boot (BIOS/UEFI)',
+          'ok',
+          'Alterou a ordem de boot para USB Flash Drive (WIN11_BOOT ISO) em 1º lugar e salvou (F10).',
+          0
+        );
+
+        const viewport = document.getElementById('sim-viewport');
+        viewport.className = 'flex-1 relative flex flex-col items-center justify-center p-6 bg-black text-white bios-font';
+        viewport.innerHTML = `
+          <div class="max-w-lg w-full space-y-2 text-xs text-slate-300 mb-8">
+            <div>AMI BIOS (C) 2026 American Megatrends, Inc.</div>
+            <div>Booting from 1st Device: USB Flash Drive (WIN11_BOOT ISO)...</div>
+            <div class="text-emerald-400">Loading Windows Boot Manager...</div>
+          </div>
+          <svg class="w-14 h-14 text-[#0078d7] mb-6" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+          <div class="win11-spinner-white"></div>
+        `;
+
+        setTimeout(() => {
+          goToStep(1);
+        }, 1400);
+      } else {
+        const reason = !state.usbConnected
+          ? 'Tentou dar boot sem o Pendrive USB conectado.'
+          : 'Não definiu o Pendrive USB como 1º dispositivo de boot ou saiu da BIOS sem salvar.';
+
+        recordAudit('0. Configuração de Boot (BIOS/UEFI)', 'error', reason, 10);
+
+        showWinModal(
+          'Falha de Inicialização (No Bootable OS)',
+          `O computador tentou iniciar pelo <strong>${firstBootId === 'ssd' ? 'SSD Interno (sem sistema operacional válido)' : 'Dispositivo selecionado'}</strong>.<br><br>Você precisa entrar novamente na BIOS, colocar o <strong>USB Flash Drive (WIN11_BOOT ISO)</strong> como <strong>1st Boot Device</strong> e clicar em <strong>Save Changes and Exit (F10)</strong>.`,
+          'error',
+          [
+            {
+              label: 'Voltar para a BIOS',
+              primary: true,
+              onClick: () => {
+                closeWinModal();
+                renderStep();
+              }
+            }
+          ]
+        );
+      }
+    }
+
+    /**
+     * TELA 0: IDENTIFICAÇÃO DA AVALIAÇÃO PRÁTICA
+     */
+    function renderIntroScreen(container) {
+      container.innerHTML = `
+        <div class="max-w-2xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 fade-in">
+          <div class="bg-gradient-to-r from-slate-900 via-[#005a9e] to-[#0078d7] p-6 sm:p-8 text-white">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-white/15 backdrop-blur flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+              </div>
+              <div>
+                <span class="text-xs uppercase tracking-wider text-sky-200 font-semibold">Avaliação Prática de Sistemas Operacionais</span>
+                <h1 class="text-xl sm:text-2xl font-bold">Montagem de PC, BIOS e Instalação do Windows 11</h1>
+              </div>
+            </div>
+            <p class="text-sm text-sky-100 leading-relaxed">
+              Esta atividade avalia todo o ciclo técnico: montagem física ordenada do computador até o Power/POST, configuração da BIOS/UEFI, instalação limpa e bypass do Windows 11.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="student-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Nome Completo do Aluno(a) *
+                </label>
+                <input id="student-name-input" type="text" placeholder="Digite seu nome completo"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm transition">
+              </div>
+
+              <div>
+                <label for="student-class-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Turma / Matrícula *
+                </label>
+                <input id="student-class-input" type="text" placeholder="Ex: INFO-3A / 2026104"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm transition">
+              </div>
+            </div>
+
+            <div class="bg-amber-50/90 rounded-xl p-4 border border-amber-200 text-xs text-slate-700 space-y-2">
+              <div class="font-bold text-amber-900 flex items-center gap-1.5">
+                <span>⚠</span> Roteiro Técnico do Equipamento da Prova:
+              </div>
+              <ul class="list-disc list-inside space-y-1 text-slate-700 leading-relaxed">
+                <li><strong>0. Montagem Física:</strong> Instale gabinete, placa-mãe, RAM (Dual Channel), SSD M.2, fonte, cabos de energia, painel frontal (F_PANEL) e ligue o computador na ordem correta.</li>
+                <li><strong>1. BIOS/UEFI:</strong> Configure a ordem de boot para iniciar pelo Pendrive USB com a ISO do Windows 11 e salve as alterações (F10).</li>
+                <li><strong>2. Hardware Legado:</strong> A máquina não possui TPM 2.0 nem Secure Boot ativos, exigindo bypass via Registro.</li>
+                <li><strong>3. Particionamento &amp; Mídia:</strong> Limpe a <strong>Unidade 0</strong> preservando a <strong>Unidade 1 (USB)</strong>.</li>
+                <li><strong>4. OOBE Offline:</strong> O laboratório está sem internet; utilize o comando de bypass de rede para criar conta local.</li>
+              </ul>
+            </div>
+
+            <button onclick="startEvaluation()" class="w-full win-btn-primary py-3 rounded-xl font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
+              <span>Iniciar Avaliação: Montagem do PC</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * HELPER: JANELA CLÁSSICA FASE 1
+     */
+    function buildPhase1Window(title, bodyHtml, footerHtml, showBackArrow = false, backAction = '') {
+      return `
+        <div class="w-full max-w-[680px] min-h-[460px] bg-white rounded-lg shadow-2xl border border-slate-300/80 flex flex-col justify-between overflow-hidden fade-in">
+          <div class="bg-white px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              ${showBackArrow ? `
+                <button onclick="${backAction}" class="w-6 h-6 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#0067c0] font-bold text-sm transition" title="Voltar">
+                  ←
+                </button>
+              ` : ''}
+              <svg class="w-4 h-4 text-[#0078d7]" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+              <span class="text-xs font-medium text-slate-700">${title}</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-400 text-xs">
+              <span>—</span>
+              <button onclick="confirmResetSim()" class="hover:text-rose-600 transition" title="Fechar instalação">✕</button>
+            </div>
+          </div>
+
+          <div class="flex-1 p-6 sm:p-8 flex flex-col">
+            ${bodyHtml}
+          </div>
+
+          <div class="bg-[#f3f3f3] px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+            ${footerHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ETAPA 1: IDIOMA E TECLADO
+     */
+    function renderStep1Language(container) {
+      const body = `
+        <div class="flex items-center gap-3 mb-8">
+          <svg class="w-9 h-9 text-[#0078d7]" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+          <span class="text-2xl font-light text-[#0078d7] tracking-tight">Windows 11</span>
+        </div>
+
+        <div class="space-y-4 max-w-md mx-auto w-full my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+            <label class="sm:col-span-5 text-xs font-medium text-slate-700">Idioma a instalar:</label>
+            <select id="sel-lang" class="sm:col-span-7 border border-slate-400 rounded px-2.5 py-1.5 text-xs bg-white focus:border-[#0078d7] outline-none">
+              <option value="Português (Brasil)" selected>Português (Brasil)</option>
+              <option value="English (United States)">English (United States)</option>
+              <option value="Español (España)">Español (España)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+            <label class="sm:col-span-5 text-xs font-medium text-slate-700">Formato de hora e moeda:</label>
+            <select id="sel-time" class="sm:col-span-7 border border-slate-400 rounded px-2.5 py-1.5 text-xs bg-white focus:border-[#0078d7] outline-none">
+              <option value="Português (Brasil)" selected>Português (Brasil)</option>
+              <option value="Português (Portugal)">Português (Portugal)</option>
+              <option value="Inglês (Estados Unidos)">Inglês (Estados Unidos)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
+            <label class="sm:col-span-5 text-xs font-medium text-slate-700">Teclado ou método de entrada:</label>
+            <select id="sel-kb" class="sm:col-span-7 border border-slate-400 rounded px-2.5 py-1.5 text-xs bg-white focus:border-[#0078d7] outline-none">
+              <option value="Português (Brasil ABNT)">Português (Brasil ABNT)</option>
+              <option value="Português (Brasil ABNT2)" selected>Português (Brasil ABNT2)</option>
+              <option value="Estados Unidos (Internacional)">Estados Unidos (Internacional)</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      const footer = `
+        <span class="text-[11px] text-slate-400">Windows Setup v10.0.22631</span>
+        <button onclick="submitStep1()" class="win-btn-primary px-6 py-1.5 rounded text-xs font-medium">Avançar</button>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function submitStep1() {
+      const lang = document.getElementById('sel-lang').value;
+      const kb = document.getElementById('sel-kb').value;
+      state.selections.language = lang;
+      state.selections.keyboard = kb;
+
+      if (lang === 'Português (Brasil)' && kb === 'Português (Brasil ABNT2)') {
+        recordAudit('1. Idioma e Teclado', 'ok', 'Selecionou Português (Brasil) e teclado ABNT2.', 0);
+      } else {
+        recordAudit('1. Idioma e Teclado', 'warn', `Configuração regional divergente: ${lang} / ${kb}.`, 5);
+      }
+      goToStep(2);
+    }
+
+    /**
+     * ETAPA 2: INSTALAR AGORA
+     */
+    function renderStep2InstallNow(container) {
+      const body = `
+        <div class="flex flex-col items-center justify-center flex-1 text-center my-auto">
+          <div class="flex items-center gap-3 mb-8">
+            <svg class="w-12 h-12 text-[#0078d7]" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+            <span class="text-3xl font-light text-[#0078d7] tracking-tight">Windows 11</span>
+          </div>
+
+          <button onclick="submitStep2Install()" class="win-btn-primary px-10 py-3 rounded text-sm font-semibold shadow-md mb-4">
+            Instalar agora
+          </button>
+        </div>
+
+        <div class="pt-4">
+          <button onclick="handleRepairClick()" class="text-xs text-[#0067c0] hover:underline font-medium">
+            Reparar o computador
+          </button>
+        </div>
+      `;
+
+      const footer = `
+        <button onclick="goToStep(1)" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <span class="text-[11px] text-slate-400">© Microsoft Corporation</span>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function handleRepairClick() {
+      recordAudit('2. Início da Instalação', 'error', 'Acessou "Reparar o computador" (WinRE) em vez de iniciar a instalação.', 10);
+      showWinModal(
+        'Ambiente de Recuperação (WinRE)',
+        'A opção "Reparar o computador" destina-se apenas à manutenção de sistemas já instalados. Para instalação limpa, clique em "Instalar agora".',
+        'warning'
+      );
+    }
+
+    function submitStep2Install() {
+      recordAudit('2. Início da Instalação', 'ok', 'Iniciou o assistente clicando em "Instalar agora".', 0);
+      goToStep(3);
+    }
+
+    /**
+     * ETAPA 3: CHAVE DO PRODUTO
+     */
+    function renderStep3ProductKey(container) {
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-3">Ativar o Windows</h2>
+        <p class="text-xs text-slate-700 leading-relaxed mb-4">
+          Se esta for a primeira vez que você está instalando o Windows, será necessário inserir uma chave do produto (Product Key) válida do Windows.
+        </p>
+
+        <div class="max-w-md mb-4">
+          <input id="product-key-input" type="text" maxlength="29" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+            oninput="formatProductKey(this)"
+            class="w-full border border-slate-400 rounded px-3 py-2 text-xs font-mono uppercase tracking-wider focus:border-[#0078d7] outline-none">
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Se você estiver reinstalando o Windows, selecione <strong>Não tenho a chave do produto</strong>. Sua cópia do Windows será ativada automaticamente mais tarde.
+        </p>
+      `;
+
+      const footer = `
+        <button onclick="goToStep(2)" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <div class="flex items-center gap-3">
+          <button onclick="skipProductKey()" class="text-xs text-[#0067c0] hover:underline font-medium">
+            Não tenho a chave do produto
+          </button>
+          <button onclick="submitProductKey()" class="win-btn-primary px-6 py-1.5 rounded text-xs font-medium">
+            Avançar
+          </button>
+        </div>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function formatProductKey(input) {
+      let val = input.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      let parts = val.match(/.{1,5}/g);
+      input.value = parts ? parts.join('-') : '';
+    }
+
+    function skipProductKey() {
+      recordAudit('3. Ativação', 'ok', 'Pulou a inserção de chave via "Não tenho a chave do produto".', 0);
+      goToStep(4);
+    }
+
+    function submitProductKey() {
+      const key = document.getElementById('product-key-input').value.trim();
+      if (key.length < 29) {
+        showWinModal('Chave Inválida', 'Chave do produto incompleta. Preencha os 25 caracteres ou clique em "Não tenho a chave do produto".', 'error');
+        return;
+      }
+      goToStep(4);
+    }
+
+    /**
+     * ETAPA 4: SELEÇÃO DA EDIÇÃO
+     */
+    function renderStep4Edition(container) {
+      const editions = [
+        { name: 'Windows 11 Home', arch: 'x64', date: '27/11/2026' },
+        { name: 'Windows 11 Home Single Language', arch: 'x64', date: '27/11/2026' },
+        { name: 'Windows 11 Education', arch: 'x64', date: '27/11/2026' },
+        { name: 'Windows 11 Pro', arch: 'x64', date: '27/11/2026' }
+      ];
+
+      const rows = editions.map(ed => {
+        const isSel = state.selections.edition === ed.name;
+        return `
+          <tr onclick="selectEdition('${ed.name}')" class="cursor-pointer text-xs border-b border-slate-100 ${isSel ? 'bg-[#cce8ff] text-slate-900 font-medium' : 'hover:bg-slate-50 text-slate-700'}">
+            <td class="py-2 px-3">${ed.name}</td>
+            <td class="py-2 px-3">${ed.arch}</td>
+            <td class="py-2 px-3">${ed.date}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-3">Selecionar o sistema operacional que você quer instalar</h2>
+        <div class="border border-slate-300 rounded flex-1 max-h-60 overflow-auto">
+          <table class="w-full min-w-[420px] text-left border-collapse">
+            <thead class="bg-slate-100 border-b border-slate-300 text-[11px] text-slate-600">
+              <tr>
+                <th class="py-1.5 px-3 font-medium">Sistema operacional</th>
+                <th class="py-1.5 px-3 font-medium">Arquitetura</th>
+                <th class="py-1.5 px-3 font-medium">Data de modificação</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+
+      const footer = `
+        <button onclick="goToStep(3)" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <button onclick="submitStep4Edition()" class="win-btn-primary px-6 py-1.5 rounded text-xs font-medium">Avançar</button>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function selectEdition(edName) {
+      state.selections.edition = edName;
+      renderStep();
+    }
+
+    function submitStep4Edition() {
+      recordAudit('4. Edição do Windows', 'ok', `Selecionou ${state.selections.edition}.`, 0);
+      verifyRegeditBypass();
+      if (state.tpmBypassVerified && state.secureBootBypassVerified) {
+        goToStep(6);
+      } else {
+        goToStep(5);
+      }
+    }
+
+    /**
+     * ETAPA 5: BLOQUEIO DE REQUISITOS MÍNIMOS (TPM 2.0 / SECURE BOOT)
+     */
+    function renderStep5HardwareBlock(container) {
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-3">Este computador não pode executar o Windows 11</h2>
+        <p class="text-xs text-slate-700 leading-relaxed mb-4">
+          Este computador não atende aos requisitos mínimos do sistema para instalar esta versão do Windows. Para obter mais informações, acesse <span class="text-[#0067c0] underline">https://aka.ms/WindowsSysReq</span>.
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded p-3.5 text-xs text-slate-600 space-y-1.5">
+          <div class="font-semibold text-slate-800">Diagnóstico de Compatibilidade de Hardware:</div>
+          <div class="flex items-center gap-2 text-rose-700">
+            <span>✕</span> <span>TPM 2.0 (Trusted Platform Module) não detectado ou desabilitado.</span>
+          </div>
+          <div class="flex items-center gap-2 text-rose-700">
+            <span>✕</span> <span>Inicialização Segura (Secure Boot) não suportada nesta configuração.</span>
+          </div>
+        </div>
+      `;
+
+      const footer = `
+        <button onclick="retryAfterBypass()" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <button onclick="confirmResetSim()" class="win-btn-primary px-6 py-1.5 rounded text-xs font-medium">Fechar</button>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer, true, 'retryAfterBypass()');
+    }
+
+    function retryAfterBypass() {
+      verifyRegeditBypass();
+      if (state.tpmBypassVerified && state.secureBootBypassVerified) {
+        goToStep(4);
+      } else {
+        recordAudit(
+          '5. Bloqueio de Hardware (TPM/SecureBoot)',
+          'error',
+          `Tentou retornar sem configurar corretamente LabConfig (BypassTPMCheck=1 e BypassSecureBootCheck=1) no Regedit.`,
+          5
+        );
+        goToStep(4);
+      }
+    }
+
+    /**
+     * ETAPA 6: TERMOS DE LICENÇA
+     */
+    function renderStep6LicenseTerms(container) {
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-3">Avisos aplicáveis e termos de licença</h2>
+        <div class="border border-slate-300 rounded p-3.5 text-[11px] text-slate-700 leading-relaxed h-52 overflow-y-auto bg-slate-50/50 space-y-2 mb-4">
+          <p class="font-bold">TERMOS DE LICENÇA PARA SOFTWARE MICROSOFT - WINDOWS 11</p>
+          <p><strong>1. Visão Geral.</strong> Este contrato se aplica ao software Windows pré-instalado em seu dispositivo ou adquirido de um revendedor e instalado por você.</p>
+          <p><strong>2. Direitos de Instalação e Uso.</strong> Você tem o direito de instalar e executar uma instância do software em seu dispositivo licenciado para uso por uma pessoa de cada vez.</p>
+        </div>
+
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-800 select-none">
+          <input id="chk-license" type="checkbox" ${state.selections.licenseAccepted ? 'checked' : ''} onchange="toggleLicenseCheck(this.checked)" class="w-4 h-4 accent-[#0067c0] rounded">
+          <span>Aceito os termos de licença</span>
+        </label>
+      `;
+
+      const footer = `
+        <button onclick="goToStep(4)" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <button id="btn-license-next" onclick="submitStep6License()" ${state.selections.licenseAccepted ? '' : 'disabled'} class="win-btn-primary px-6 py-1.5 rounded text-xs font-medium">Avançar</button>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function toggleLicenseCheck(checked) {
+      state.selections.licenseAccepted = checked;
+      document.getElementById('btn-license-next').disabled = !checked;
+    }
+
+    function submitStep6License() {
+      recordAudit('6. Termos de Licença', 'ok', 'Aceitou os termos de licença.', 0);
+      goToStep(7);
+    }
+
+    /**
+     * ETAPA 7: TIPO DE INSTALAÇÃO
+     */
+    function renderStep7InstallType(container) {
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-4">Que tipo de instalação você deseja?</h2>
+
+        <div class="space-y-3 my-auto">
+          <div onclick="chooseUpgradeOption()" class="border border-slate-300 hover:border-[#0078d7] hover:bg-sky-50/50 rounded-md p-4 cursor-pointer transition group">
+            <div class="text-sm font-medium text-[#0067c0] group-hover:underline mb-1">
+              Atualização: Instalar o Windows e manter arquivos, configurações e aplicativos
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Os arquivos, configurações e aplicativos são movidos para o Windows com essa opção. Essa opção está disponível somente quando uma versão com suporte do Windows já está em execução no computador.
+            </p>
+          </div>
+
+          <div onclick="chooseCustomOption()" class="border border-slate-300 hover:border-[#0078d7] hover:bg-sky-50/50 rounded-md p-4 cursor-pointer transition group">
+            <div class="text-sm font-medium text-[#0067c0] group-hover:underline mb-1">
+              Personalizada: Instalar apenas o Windows (avançado)
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Os arquivos, configurações e aplicativos não são movidos para o Windows com essa opção. Se você quiser fazer alterações nas partições e unidades, inicie o computador usando o disco de instalação.
+            </p>
+          </div>
+        </div>
+      `;
+
+      const footer = `
+        <button onclick="goToStep(6)" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <span class="text-[11px] text-slate-400">Selecione uma opção acima</span>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function chooseUpgradeOption() {
+      recordAudit('7. Tipo de Instalação', 'error', 'Selecionou "Atualização" durante boot pela mídia USB (opção incompatível com instalação limpa).', 10);
+      showWinModal(
+        'Relatório de Compatibilidade',
+        'A opção de atualização não está disponível ao iniciar o computador pela mídia de instalação USB. Para realizar uma instalação limpa, selecione <strong>Personalizada: Instalar apenas o Windows (avançado)</strong>.',
+        'warning'
+      );
+    }
+
+    function chooseCustomOption() {
+      recordAudit('7. Tipo de Instalação', 'ok', 'Selecionou "Personalizada: Instalar apenas o Windows (avançado)".', 0);
+      goToStep(8);
+    }
+
+    /**
+     * ETAPA 8: GERENCIAMENTO DE PARTIÇÕES
+     */
+    function renderStep8Partitions(container) {
+      const selectedPart = state.partitions.find(p => p.id === state.selectedPartitionId) || state.partitions[0];
+      const canDelete = selectedPart && !selectedPart.isUnallocated;
+      const canFormat = selectedPart && !selectedPart.isUnallocated && selectedPart.type === 'Primário';
+      const canNew = selectedPart && selectedPart.isUnallocated;
+
+      const rows = state.partitions.map(p => {
+        const isSel = p.id === state.selectedPartitionId;
+        return `
+          <tr onclick="selectPartition(${p.id})" class="cursor-pointer text-xs border-b border-slate-100 ${isSel ? 'bg-[#cce8ff] text-slate-900 font-medium' : 'hover:bg-slate-50 text-slate-700'}">
+            <td class="py-2 px-3 flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-xs ${p.isUnallocated ? 'border border-dashed border-slate-400' : (p.isUsb ? 'bg-amber-500' : 'bg-sky-600')}"></span>
+              ${p.name}
+            </td>
+            <td class="py-2 px-3">${p.totalSize}</td>
+            <td class="py-2 px-3">${p.freeSpace}</td>
+            <td class="py-2 px-3">${p.type}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-3">Onde você quer instalar o Windows?</h2>
+
+        <div class="border border-slate-300 rounded mb-3 h-52 overflow-auto bg-white">
+          <table class="w-full min-w-[520px] text-left border-collapse">
+            <thead class="bg-slate-100 border-b border-slate-300 text-[11px] text-slate-600">
+              <tr>
+                <th class="py-1.5 px-3 font-medium">Nome</th>
+                <th class="py-1.5 px-3 font-medium">Tamanho total</th>
+                <th class="py-1.5 px-3 font-medium">Espaço livre</th>
+                <th class="py-1.5 px-3 font-medium">Tipo</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs mb-2">
+          <button onclick="renderStep()" class="flex items-center gap-1 text-[#0067c0] hover:underline px-1.5 py-1 rounded hover:bg-slate-100">
+            <span>↻</span> Atualizar
+          </button>
+          <button onclick="promptDeletePartition()" ${canDelete ? '' : 'disabled'} class="flex items-center gap-1 ${canDelete ? 'text-[#0067c0] hover:underline hover:bg-slate-100' : 'text-slate-400 cursor-not-allowed'} px-1.5 py-1 rounded">
+            <span>✕</span> Excluir
+          </button>
+          <button onclick="promptFormatPartition()" ${canFormat ? '' : 'disabled'} class="flex items-center gap-1 ${canFormat ? 'text-[#0067c0] hover:underline hover:bg-slate-100' : 'text-slate-400 cursor-not-allowed'} px-1.5 py-1 rounded">
+            <span>◫</span> Formatar
+          </button>
+          <button onclick="createNewPartition()" ${canNew ? '' : 'disabled'} class="flex items-center gap-1 ${canNew ? 'text-[#0067c0] hover:underline hover:bg-slate-100' : 'text-slate-400 cursor-not-allowed'} px-1.5 py-1 rounded">
+            <span>✱</span> Novo
+          </button>
+        </div>
+      `;
+
+      const footer = `
+        <button onclick="goToStep(7)" class="win-btn-secondary px-5 py-1.5 rounded text-xs font-medium">Voltar</button>
+        <button onclick="submitStep8Partitions()" class="win-btn-primary px-6 py-1.5 rounded text-xs font-medium">Avançar</button>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+    }
+
+    function selectPartition(id) {
+      state.selectedPartitionId = id;
+      renderStep();
+    }
+
+    function promptDeletePartition() {
+      const part = state.partitions.find(p => p.id === state.selectedPartitionId);
+      if (!part || part.isUnallocated) return;
+
+      if (part.isUsb) {
+        recordAudit('8. Particionamento de Disco', 'error', 'ERRO CRÍTICO: Tentou excluir a partição da Unidade 1 (Pendrive USB de Instalação)!', 15);
+        showWinModal(
+          'Ação Bloqueada — Mídia de Instalação',
+          '<strong>Atenção!</strong> A <strong>Unidade 1</strong> corresponde ao seu <strong>Pendrive USB de Instalação</strong>. Excluí-la destruiria a mídia de boot!',
+          'error'
+        );
+        return;
+      }
+
+      showWinModal(
+        'Instalação do Windows',
+        `Essa partição pode conter arquivos ou aplicativos importantes. Se você excluir essa partição, todos os dados armazenados nela serão perdidos.<br><br>Deseja excluir <strong>${part.name}</strong>?`,
+        'warning',
+        [
+          { label: 'Cancelar', primary: false, onClick: closeWinModal },
+          {
+            label: 'OK',
+            primary: true,
+            onClick: () => {
+              closeWinModal();
+              deleteDrive0Partition(part.id);
+            }
+          }
+        ]
+      );
+    }
+
+    function deleteDrive0Partition(id) {
+      state.partitions = state.partitions.filter(p => p.id !== id);
+      const drive0Parts = state.partitions.filter(p => p.drive === 0);
+
+      if (drive0Parts.length === 0) {
+        const usbParts = state.partitions.filter(p => p.drive === 1);
+        state.partitions = [
+          {
+            id: 99,
+            drive: 0,
+            name: 'Espaço não alocado na Unidade 0',
+            totalSize: '476,9 GB',
+            freeSpace: '476,9 GB',
+            type: '',
+            isUnallocated: true
+          },
+          ...usbParts
+        ];
+        state.selectedPartitionId = 99;
+      } else {
+        state.selectedPartitionId = drive0Parts[0].id;
+      }
+      renderStep();
+    }
+
+    function promptFormatPartition() {
+      const part = state.partitions.find(p => p.id === state.selectedPartitionId);
+      if (!part || part.isUnallocated) return;
+
+      if (part.isUsb) {
+        recordAudit('8. Particionamento de Disco', 'error', 'Tentou formatar a Unidade 1 (Pendrive USB de Instalação).', 15);
+        showWinModal('Ação Bloqueada', 'Não formate a Unidade 1 (Pendrive USB de Instalação)!', 'error');
+        return;
+      }
+
+      showWinModal(
+        'Formatar Partição',
+        `Todos os dados em <strong>${part.name}</strong> serão apagados. Continuar?`,
+        'warning',
+        [
+          { label: 'Cancelar', primary: false, onClick: closeWinModal },
+          {
+            label: 'OK',
+            primary: true,
+            onClick: () => {
+              closeWinModal();
+              part.freeSpace = part.totalSize;
+              renderStep();
+            }
+          }
+        ]
+      );
+    }
+
+    function createNewPartition() {
+      const unalloc = state.partitions.find(p => p.isUnallocated && p.drive === 0);
+      if (!unalloc) return;
+      const usbParts = state.partitions.filter(p => p.drive === 1);
+
+      state.partitions = [
+        { id: 101, drive: 0, name: 'Unidade 0 Partição 1: Sistema', totalSize: '100,0 MB', freeSpace: '100,0 MB', type: 'Sistema', isUnallocated: false },
+        { id: 102, drive: 0, name: 'Unidade 0 Partição 2', totalSize: '16,0 MB', freeSpace: '16,0 MB', type: 'MSR (Reservado)', isUnallocated: false },
+        { id: 103, drive: 0, name: 'Unidade 0 Partição 3: Principal', totalSize: '476,8 GB', freeSpace: '476,8 GB', type: 'Primário', isUnallocated: false },
+        ...usbParts
+      ];
+      state.selectedPartitionId = 103;
+      state.selections.cleanPartitionDone = true;
+      renderStep();
+    }
+
+    function submitStep8Partitions() {
+      const part = state.partitions.find(p => p.id === state.selectedPartitionId);
+      if (!part) return;
+
+      if (part.isUsb) {
+        recordAudit('8. Particionamento de Disco', 'error', 'Tentou instalar o Windows na Unidade 1 (Pendrive USB).', 10);
+        showWinModal('Destino Inválido', 'O Windows não pode ser instalado em uma unidade flash USB (Unidade 1). Selecione a <strong>Unidade 0</strong>.', 'error');
+        return;
+      }
+
+      if (!part.isUnallocated && part.type !== 'Primário') {
+        recordAudit('8. Particionamento de Disco', 'error', `Tentou instalar na partição "${part.name}" (${part.type}).`, 5);
+        showWinModal('Partição Incompatível', `O Windows não pode ser instalado em <strong>${part.name}</strong>. Exclua todas as partições da Unidade 0 até restar <strong>Espaço não alocado na Unidade 0</strong>.`, 'error');
+        return;
+      }
+
+      if (part.isUnallocated || state.selections.cleanPartitionDone) {
+        state.selections.cleanPartitionDone = true;
+        recordAudit('8. Particionamento de Disco', 'ok', 'Excluiu todas as partições antigas da Unidade 0 e instalou no Espaço não alocado (preservando a Unidade 1 USB).', 0);
+      } else {
+        state.selections.cleanPartitionDone = false;
+        recordAudit('8. Particionamento de Disco', 'warn', 'Instalou sobre a partição antiga sem excluir as partições anteriores da Unidade 0.', 10);
+      }
+
+      goToStep(9);
+    }
+
+    /**
+     * ETAPA 9: CÓPIA DE ARQUIVOS E REINÍCIO
+     */
+    let rebootTimer = null;
+    function renderStep9InstallingProgress(container) {
+      const body = `
+        <h2 class="text-lg font-normal text-[#0067c0] mb-2">Instalando o Windows</h2>
+        <p class="text-xs text-slate-600 mb-6">
+          O computador será reiniciado várias vezes. Isso pode demorar um pouco.
+        </p>
+
+        <div class="space-y-3 text-xs max-w-md my-auto">
+          <div id="prog-1" class="flex items-center gap-2.5 text-slate-800 font-semibold">
+            <span class="w-4 text-center text-[#0067c0]">▶</span>
+            <span>Copiando arquivos do Windows</span>
+          </div>
+          <div id="prog-2" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-4 text-center">•</span>
+            <span>Preparando os arquivos para instalação (<span id="prog-percent">0</span>%)</span>
+          </div>
+          <div id="prog-3" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-4 text-center">•</span>
+            <span>Instalando recursos</span>
+          </div>
+          <div id="prog-4" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-4 text-center">•</span>
+            <span>Instalando atualizações</span>
+          </div>
+          <div id="prog-5" class="flex items-center gap-2.5 text-slate-400">
+            <span class="w-4 text-center">•</span>
+            <span>Concluindo</span>
+          </div>
+        </div>
+
+        <div id="reboot-panel" class="hidden mt-6 bg-sky-50 border border-sky-200 rounded-lg p-4 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-slate-800">
+                O Windows precisa ser reiniciado para continuar.
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">
+                Reiniciando em <strong id="reboot-countdown" class="text-[#0067c0]">10</strong> segundos...
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="finishReboot()" class="win-btn-primary px-4 py-1.5 rounded text-xs font-medium">
+                Reiniciar agora
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const footer = `
+        <span class="text-[11px] text-slate-400">Fase 1 de 2 — Instalação do Sistema</span>
+        <span class="text-[11px] text-slate-500 font-medium">Não desligue o computador</span>
+      `;
+
+      container.innerHTML = buildPhase1Window('Instalação do Windows', body, footer);
+      runInstallationSimulation();
+    }
+
+    function runInstallationSimulation() {
+      let pct = 0;
+      setTimeout(() => {
+        markProgDone('prog-1', 'Copiando arquivos do Windows');
+        setProgActive('prog-2');
+
+        const interval = setInterval(() => {
+          pct += Math.floor(Math.random() * 15) + 10;
+          if (pct >= 100) {
+            pct = 100;
+            clearInterval(interval);
+            const pctEl = document.getElementById('prog-percent');
+            if (pctEl) pctEl.textContent = '100';
+
+            markProgDone('prog-2', 'Preparando os arquivos para instalação (100%)');
+            setProgActive('prog-3');
+
+            setTimeout(() => {
+              markProgDone('prog-3', 'Instalando recursos');
+              setProgActive('prog-4');
+              setTimeout(() => {
+                markProgDone('prog-4', 'Instalando atualizações');
+                setProgActive('prog-5');
+                setTimeout(() => {
+                  markProgDone('prog-5', 'Concluindo');
+                  showRebootPrompt();
+                }, 400);
+              }, 400);
+            }, 400);
+          } else {
+            const pctEl = document.getElementById('prog-percent');
+            if (pctEl) pctEl.textContent = pct;
+          }
+        }, 200);
+      }, 400);
+    }
+
+    function markProgDone(id, label) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'flex items-center gap-2.5 text-slate-700';
+      el.innerHTML = `<span class="w-4 text-center text-emerald-600 font-bold">✓</span><span>${label}</span>`;
+    }
+
+    function setProgActive(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'flex items-center gap-2.5 text-slate-900 font-semibold';
+      el.querySelector('span').textContent = '▶';
+      el.querySelector('span').className = 'w-4 text-center text-[#0067c0]';
+    }
+
+    function showRebootPrompt() {
+      const panel = document.getElementById('reboot-panel');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+
+      let count = 10;
+      if (rebootTimer) clearInterval(rebootTimer);
+      rebootTimer = setInterval(() => {
+        count--;
+        const cEl = document.getElementById('reboot-countdown');
+        if (cEl) cEl.textContent = count;
+        if (count <= 0) {
+          finishReboot();
+        }
+      }, 1000);
+    }
+
+    function finishReboot() {
+      if (rebootTimer) clearInterval(rebootTimer);
+
+      // Simulação: não há peça física, então a mídia USB é considerada removida
+      // automaticamente no reinício. Isso NÃO é critério de avaliação.
+      state.usbConnected = false;
+      proceedToPhase2Oobe();
+    }
+
+    function proceedToPhase2Oobe() {
+      const viewport = document.getElementById('sim-viewport');
+      viewport.className = 'flex-1 relative flex flex-col items-center justify-center p-6 bg-black text-white';
+      viewport.innerHTML = `
+        <svg class="w-16 h-16 text-[#0078d7] mb-8" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+        <div class="win11-spinner-white mb-4"></div>
+        <p class="text-sm text-slate-300 font-light">Preparando dispositivos e iniciando serviços...</p>
+      `;
+
+      setTimeout(() => {
+        goToStep(10);
+      }, 1500);
+    }
+
+    /**
+     * HELPER: CARTÃO OOBE (FASE 2)
+     */
+    function buildOobeCard(illustrationSvg, title, subtitle, contentHtml, footerHtml) {
+      return `
+        <div class="mica-card w-full max-w-4xl min-h-[500px] rounded-2xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center fade-in">
+          <div class="md:col-span-5 flex flex-col items-center justify-center p-4">
+            <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-gradient-to-tr from-sky-100 to-blue-50 flex items-center justify-center shadow-inner border border-white">
+              ${illustrationSvg}
+            </div>
+          </div>
+
+          <div class="md:col-span-7 flex flex-col justify-between h-full">
+            <div>
+              <h2 class="text-2xl sm:text-[26px] font-semibold text-slate-900 tracking-tight mb-2">${title}</h2>
+              ${subtitle ? `<p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">${subtitle}</p>` : ''}
+              <div class="mb-6">${contentHtml}</div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200/70">
+              ${footerHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ETAPA 10: OOBE - PAÍS OU REGIÃO
+     */
+    function renderStep10OobeRegion(container) {
+      const countries = ['Argentina', 'Brasil', 'Canadá', 'Chile', 'Estados Unidos', 'Portugal', 'Reino Unido'];
+      const listHtml = countries.map(c => {
+        const isSel = state.selections.region === c;
+        return `
+          <div onclick="state.selections.region='${c}'; renderStep();" class="px-4 py-2.5 rounded-lg text-sm cursor-pointer flex items-center justify-between transition ${isSel ? 'bg-[#0067c0] text-white font-medium shadow-sm' : 'hover:bg-slate-100 text-slate-700'}">
+            <span>${c}</span>
+            ${isSel ? '<span>✓</span>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      const globeSvg = `
+        <svg class="w-28 h-28 text-[#0067c0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" fill="#dbeafe"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"/>
+        </svg>
+      `;
+
+      const content = `<div class="bg-white/90 border border-slate-200 rounded-xl p-2 max-h-56 overflow-y-auto space-y-1 shadow-inner">${listHtml}</div>`;
+      const footer = `<button onclick="submitStep10Region()" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Sim</button>`;
+
+      container.innerHTML = buildOobeCard(globeSvg, 'Este é o país ou região certo?', '', content, footer);
+    }
+
+    function submitStep10Region() {
+      if (state.selections.region === 'Brasil') {
+        recordAudit('10. OOBE - País/Região', 'ok', 'Confirmou Brasil.', 0);
+      } else {
+        recordAudit('10. OOBE - País/Região', 'warn', `Selecionou ${state.selections.region}.`, 5);
+      }
+      goToStep(11);
+    }
+
+    /**
+     * ETAPA 11: OOBE - TECLADO
+     */
+    let oobeSecondKeyboardStep = false;
+    function renderStep11OobeKeyboard(container) {
+      const kbSvg = `
+        <svg class="w-28 h-28 text-[#0067c0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <rect x="2" y="6" width="20" height="12" rx="2.5" fill="#dbeafe"/>
+          <path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/>
+        </svg>
+      `;
+
+      if (!oobeSecondKeyboardStep) {
+        const layouts = ['Português (Brasil ABNT)', 'Português (Brasil ABNT2)', 'Estados Unidos (Internacional)'];
+        const listHtml = layouts.map(l => {
+          const isSel = state.selections.oobeKeyboard === l;
+          return `
+            <div onclick="state.selections.oobeKeyboard='${l}'; renderStep();" class="px-4 py-2.5 rounded-lg text-sm cursor-pointer flex items-center justify-between transition ${isSel ? 'bg-[#0067c0] text-white font-medium shadow-sm' : 'hover:bg-slate-100 text-slate-700'}">
+              <span>${l}</span>
+              ${isSel ? '<span>✓</span>' : ''}
+            </div>
+          `;
+        }).join('');
+
+        const content = `<div class="bg-white/90 border border-slate-200 rounded-xl p-2 space-y-1 shadow-inner">${listHtml}</div>`;
+        const footer = `<button onclick="oobeSecondKeyboardStep = true; renderStep();" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Sim</button>`;
+        container.innerHTML = buildOobeCard(kbSvg, 'Este é o layout de teclado ou método de entrada certo?', '', content, footer);
+      } else {
+        const content = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700">
+            Layout selecionado: <strong>${state.selections.oobeKeyboard}</strong>.
+          </div>
+        `;
+        const footer = `
+          <button onclick="oobeSecondKeyboardStep = false; renderStep();" class="win-btn-secondary px-5 py-2 rounded-md text-sm font-medium">Adicionar layout</button>
+          <button onclick="submitStep11Keyboard()" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Pular</button>
+        `;
+        container.innerHTML = buildOobeCard(kbSvg, 'Deseja adicionar um segundo layout de teclado?', '', content, footer);
+      }
+    }
+
+    function submitStep11Keyboard() {
+      oobeSecondKeyboardStep = false;
+      recordAudit('11. OOBE - Layout de Teclado', 'ok', `Confirmou ${state.selections.oobeKeyboard} e pulou segundo layout.`, 0);
+      goToStep(12);
+    }
+
+    /**
+     * ETAPA 12: OOBE - REDE (SEM INTERNET -> EXIGE oobe\bypassnro)
+     */
+    function renderStep12OobeNetwork(container) {
+      const wifiSvg = `
+        <svg class="w-28 h-28 text-[#0067c0]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+        </svg>
+      `;
+
+      const content = `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-2">
+            <span>Adaptador Ethernet / Wi-Fi</span>
+            <span class="text-rose-600 font-semibold">Sem conexão com a Internet</span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Nenhuma rede com acesso à internet foi encontrada. O Windows 11 exige conexão para prosseguir com a configuração padrão.
+          </p>
+        </div>
+      `;
+
+      const footer = state.bypassNroActive
+        ? `
+          <button onclick="proceedLimitedSetup()" class="text-xs sm:text-sm text-[#0067c0] hover:underline font-semibold mr-auto">
+            Não tenho internet
+          </button>
+          <button disabled class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium">Avançar</button>
+        `
+        : `
+          <button disabled class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium">Avançar</button>
+        `;
+
+      container.innerHTML = buildOobeCard(
+        wifiSvg,
+        'Vamos conectar você a uma rede',
+        'Você precisará de uma conexão com a Internet para continuar configurando seu dispositivo.',
+        content,
+        footer
+      );
+    }
+
+    function triggerOobeBypassReboot() {
+      const viewport = document.getElementById('sim-viewport');
+      viewport.className = 'flex-1 relative flex flex-col items-center justify-center p-6 bg-black text-white';
+      viewport.innerHTML = `
+        <div class="win11-spinner-white mb-4"></div>
+        <p class="text-sm text-slate-300 font-light">Reiniciando...</p>
+      `;
+      setTimeout(() => {
+        goToStep(12);
+      }, 1200);
+    }
+
+    function proceedLimitedSetup() {
+      showWinModal(
+        'Conectar-se agora para começar a usar seu dispositivo rapidamente',
+        'Se você continuar com a configuração limitada, alguns recursos da conta Microsoft não estarão disponíveis até que você se conecte.',
+        'info',
+        [
+          { label: 'Conectar agora', primary: false, onClick: closeWinModal },
+          {
+            label: 'Continuar com a configuração limitada',
+            primary: true,
+            onClick: () => {
+              closeWinModal();
+              goToStep(13);
+            }
+          }
+        ]
+      );
+    }
+
+    /**
+     * ETAPA 13: OOBE - CONTA LOCAL, SENHA E 3 PERGUNTAS DE SEGURANÇA
+     */
+    let localAccountSubStep = 1;
+    function renderStep13OobeLocalAccount(container) {
+      const userSvg = `
+        <svg class="w-28 h-28 text-[#0067c0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" fill="#dbeafe"/>
+          <path stroke-linecap="round" d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+        </svg>
+      `;
+
+      if (localAccountSubStep === 1) {
+        const content = `
+          <input id="local-user-input" type="text" placeholder="Nome"
+            class="w-full border-b-2 border-[#0067c0] bg-white px-3.5 py-2.5 rounded-t-md text-sm outline-none shadow-sm">
+        `;
+        const footer = `<button onclick="submitLocalUser()" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Avançar</button>`;
+        container.innerHTML = buildOobeCard(userSvg, 'Quem usará este dispositivo?', 'Insira um nome de usuário local para este computador.', content, footer);
+      } else if (localAccountSubStep === 2) {
+        const content = `
+          <input id="local-pass-input" type="password" placeholder="Senha"
+            class="w-full border-b-2 border-[#0067c0] bg-white px-3.5 py-2.5 rounded-t-md text-sm outline-none shadow-sm">
+        `;
+        const footer = `<button onclick="submitLocalPassword()" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Avançar</button>`;
+        container.innerHTML = buildOobeCard(userSvg, 'Criar uma senha supermemorável', 'Certifique-se de escolher uma senha segura para a conta local.', content, footer);
+      } else {
+        const content = `
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <select id="sec-q1" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white mb-1">
+                <option>Qual era o nome do seu primeiro animal de estimação?</option>
+                <option>Em que cidade você nasceu?</option>
+              </select>
+              <input id="sec-a1" type="text" placeholder="Sua resposta (Pergunta 1 de 3)" class="w-full border-b border-[#0067c0] px-2.5 py-1.5 bg-white outline-none">
+            </div>
+            <div>
+              <select id="sec-q2" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white mb-1">
+                <option>Qual era o apelido de infância?</option>
+                <option>Qual o nome da sua primeira escola?</option>
+              </select>
+              <input id="sec-a2" type="text" placeholder="Sua resposta (Pergunta 2 de 3)" class="w-full border-b border-[#0067c0] px-2.5 py-1.5 bg-white outline-none">
+            </div>
+            <div>
+              <select id="sec-q3" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white mb-1">
+                <option>Qual é o nome do seu primo mais velho?</option>
+                <option>Em que cidade seus pais se conheceram?</option>
+              </select>
+              <input id="sec-a3" type="text" placeholder="Sua resposta (Pergunta 3 de 3)" class="w-full border-b border-[#0067c0] px-2.5 py-1.5 bg-white outline-none">
+            </div>
+          </div>
+        `;
+        const footer = `<button onclick="submitSecurityQuestions()" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Avançar</button>`;
+        container.innerHTML = buildOobeCard(userSvg, 'Agora adicione perguntas de segurança', 'Caso você esqueça sua senha, essas 3 perguntas ajudarão a redefini-la.', content, footer);
+      }
+    }
+
+    function submitLocalUser() {
+      const user = document.getElementById('local-user-input').value.trim();
+      if (!user) {
+        showWinModal('Nome Obrigatório', 'Digite um nome de usuário local para continuar.', 'warning');
+        return;
+      }
+      state.selections.accountUser = user;
+      localAccountSubStep = 2;
+      renderStep();
+    }
+
+    function submitLocalPassword() {
+      const pass = document.getElementById('local-pass-input').value.trim();
+      if (!pass) {
+        showWinModal('Senha Obrigatória', 'Defina uma senha para a conta local e configure as perguntas de segurança.', 'warning');
+        return;
+      }
+      localAccountSubStep = 3;
+      renderStep();
+    }
+
+    function submitSecurityQuestions() {
+      const a1 = document.getElementById('sec-a1').value.trim();
+      const a2 = document.getElementById('sec-a2').value.trim();
+      const a3 = document.getElementById('sec-a3').value.trim();
+
+      if (!a1 || !a2 || !a3) {
+        showWinModal('Perguntas de Segurança', 'Preencha todas as 3 respostas de segurança para concluir a criação da conta local.', 'warning');
+        return;
+      }
+
+      localAccountSubStep = 1;
+      state.selections.securityQuestionsDone = true;
+      recordAudit('13. OOBE - Conta Local e Segurança', 'ok', `Criou conta local "${state.selections.accountUser}" com senha e 3 perguntas de segurança.`, 0);
+      goToStep(14);
+    }
+
+    /**
+     * ETAPA 14: OOBE - PRIVACIDADE
+     */
+    function renderStep14OobePrivacy(container) {
+      const shieldSvg = `
+        <svg class="w-28 h-28 text-[#0067c0]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" fill="#dbeafe" d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+        </svg>
+      `;
+
+      const items = [
+        { key: 'location', title: 'Localização', desc: 'Permitir que a Microsoft e aplicativos usem sua localização.' },
+        { key: 'findMyDevice', title: 'Localizar meu dispositivo', desc: 'Usar dados de localização para encontrar seu dispositivo.' },
+        { key: 'diagnostics', title: 'Dados de diagnóstico opcionais', desc: 'Enviar dados adicionais sobre uso de aplicativos.' },
+        { key: 'advertising', title: 'ID de anúncio', desc: 'Permitir publicidade personalizada entre aplicativos.' }
+      ];
+
+      const listHtml = items.map(it => {
+        const isOn = state.selections.privacySettings[it.key];
+        return `
+          <div class="flex items-center justify-between gap-4 p-3 rounded-lg bg-white border border-slate-200">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">${it.title}</div>
+              <div class="text-[11px] text-slate-500">${it.desc}</div>
+            </div>
+            <button type="button" onclick="state.selections.privacySettings['${it.key}'] = !state.selections.privacySettings['${it.key}']; renderStep();"
+              class="w-11 h-6 rounded-full transition p-0.5 shrink-0 ${isOn ? 'bg-[#0067c0]' : 'bg-slate-300'}">
+              <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const content = `<div class="space-y-2 max-h-60 overflow-y-auto pr-1">${listHtml}</div>`;
+      const footer = `<button onclick="submitStep14Privacy()" class="win-btn-primary px-8 py-2 rounded-md text-sm font-medium shadow-sm">Aceitar</button>`;
+
+      container.innerHTML = buildOobeCard(shieldSvg, 'Escolha as configurações de privacidade do seu dispositivo', 'A Microsoft coloca você no controle da sua privacidade.', content, footer);
+    }
+
+    function submitStep14Privacy() {
+      recordAudit('14. OOBE - Privacidade', 'ok', 'Confirmou configurações de privacidade do dispositivo.', 0);
+
+      const viewport = document.getElementById('sim-viewport');
+      viewport.className = 'flex-1 relative flex flex-col items-center justify-center p-6 bg-black text-white text-center';
+      viewport.innerHTML = `<h2 id="oobe-hi-text" class="text-3xl sm:text-4xl font-light tracking-tight fade-in">Oi</h2>`;
+
+      setTimeout(() => {
+        const hi = document.getElementById('oobe-hi-text');
+        if (hi) hi.textContent = 'Estamos preparando tudo para você...';
+      }, 800);
+
+      setTimeout(() => {
+        const hi = document.getElementById('oobe-hi-text');
+        if (hi) hi.innerHTML = 'Isso pode levar alguns minutos.<br><span class="text-sm text-sky-400 font-normal mt-2 block">Não desligue o computador</span>';
+      }, 1700);
+
+      setTimeout(() => {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        goToStep(15);
+      }, 2700);
+    }
+
+    /**
+     * ETAPA 15: ÁREA DE TRABALHO + BOLETIM FINAL DE AVALIAÇÃO
+     */
+    function renderStep15FinalReport(container) {
+      const approved = state.score >= 70;
+      const gradeBadge = approved
+        ? { label: 'APROVADO', sub: 'Desempenho Satisfatório (Nota >= 70)', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' }
+        : { label: 'REPROVADO', sub: 'Desempenho Insatisfatório (Nota < 70)', color: 'bg-rose-100 text-rose-800 border-rose-300' };
+
+      const practicalOkCount = state.auditLog.filter(i => !i.stepName.startsWith('Questão') && i.status === 'ok').length;
+      const practicalErrCount = state.auditLog.filter(i => !i.stepName.startsWith('Questão') && i.status !== 'ok').length;
+
+      const quizGabaritoRows = state.quiz.answers.map(a => `
+        <div class="p-3 rounded-lg border text-xs ${a.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-slate-800">Questão ${a.num}/5 — ${escapeHtml(a.topic)}</span>
+            <span class="px-2 py-0.5 rounded font-bold text-[10px] ${a.isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">
+              ${a.isCorrect ? '✓ CORRETA' : '✕ INCORRETA (-5 pts)'}
+            </span>
+          </div>
+          <p class="text-slate-700 mb-1.5">${escapeHtml(a.question)}</p>
+          <div class="text-[11px] space-y-0.5">
+            <div><strong class="text-slate-700">Sua resposta:</strong> <span class="${a.isCorrect ? 'text-emerald-800 font-semibold' : 'text-rose-800 font-semibold'}">${escapeHtml(a.chosenText)}</span></div>
+            ${a.isCorrect ? '' : `<div><strong class="text-slate-700">Resposta correta:</strong> <span class="text-emerald-800 font-semibold">${escapeHtml(a.correctText)}</span></div>`}
+            <div class="text-slate-600 italic pt-0.5">${escapeHtml(a.explanation)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const auditRows = state.auditLog.map(item => {
+        const icon = item.status === 'ok'
+          ? '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">✓</span>'
+          : item.status === 'warn'
+            ? '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 text-amber-700 font-bold text-xs">!</span>'
+            : '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">✕</span>';
+
+        return `
+          <tr class="border-b border-slate-100 text-xs">
+            <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${item.stepName}</td>
+            <td class="py-2.5 px-3 text-center">${icon}</td>
+            <td class="py-2.5 px-3 text-slate-600">${item.detail}</td>
+            <td class="py-2.5 px-3 text-right font-mono ${item.penalty > 0 ? 'text-rose-600 font-semibold' : 'text-slate-400'}">
+              ${item.penalty > 0 ? `-${item.penalty} pts` : '0'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div id="printable-report" class="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/50 max-w-3xl w-full overflow-hidden fade-in my-4 z-10">
+          <div class="bg-gradient-to-r from-slate-900 to-[#005a9e] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold mb-1">
+                Boletim Oficial • Avaliação Prática de Instalação Windows 11
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(state.studentName)}</h2>
+              <p class="text-xs text-slate-300 mt-1">
+                Turma / Matrícula: <strong class="text-white">${escapeHtml(state.studentClass)}</strong> &bull;
+                Usuário Criado: <strong class="text-white">${escapeHtml(state.selections.accountUser)}</strong>
+              </p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur rounded-xl px-5 py-3 text-center border border-white/20 shrink-0">
+              <div class="text-[11px] uppercase tracking-wider text-sky-200">Nota Final</div>
+              <div class="text-3xl font-extrabold text-white">${state.score}<span class="text-base font-normal text-sky-200">/100</span></div>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Tempo Total</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">${formatDuration(state.elapsedSeconds)}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Ações Práticas</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">${practicalOkCount} corretas / ${practicalErrCount} erros</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500">Respostas Teóricas</div>
+                <div class="text-sm font-bold text-slate-800 mt-0.5">${state.quiz.correctCount} de 5 corretas</div>
+              </div>
+              <div class="p-3.5 rounded-xl border ${gradeBadge.color}">
+                <div class="text-[11px] opacity-80">Situação Final</div>
+                <div class="text-base font-extrabold mt-0.5">${gradeBadge.label}</div>
+                <div class="text-[10px] opacity-85">${gradeBadge.sub}</div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gabarito das 5 Questões Teóricas</h3>
+              <div class="space-y-2 max-h-56 overflow-y-auto pr-1 print-expand">
+                ${quizGabaritoRows || '<div class="text-xs text-slate-500">Nenhuma questão respondida.</div>'}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Auditoria Técnica das Etapas</h3>
+              <div class="border border-slate-200 rounded-xl max-h-64 overflow-auto print-expand">
+                <table class="w-full min-w-[560px] text-left border-collapse">
+                  <thead class="bg-slate-100 border-b border-slate-200 text-[11px] text-slate-600">
+                    <tr>
+                      <th class="py-2 px-3">Etapa</th>
+                      <th class="py-2 px-3 text-center">Status</th>
+                      <th class="py-2 px-3">Registro Técnico</th>
+                      <th class="py-2 px-3 text-right">Penalidade</th>
+                    </tr>
+                  </thead>
+                  <tbody>${auditRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 no-print">
+              <button onclick="window.print()" class="win-btn-secondary px-5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2">
+                <span>🖨</span> Exportar Relatório em PDF
+              </button>
+              <button onclick="confirmResetSim()" class="win-btn-primary px-6 py-2 rounded-lg text-xs font-semibold">
+                Encerrar / Próximo Aluno
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fixed bottom-0 inset-x-0 h-11 bg-slate-950/80 backdrop-blur-md border-t border-white/10 flex items-center justify-center gap-3 px-4 z-20 no-print">
+          <div class="w-7 h-7 rounded hover:bg-white/10 flex items-center justify-center">
+            <svg class="w-4 h-4 text-[#38bdf8]" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/></svg>
+          </div>
+          <div class="bg-white/10 text-slate-300 text-xs px-3 py-1 rounded-full">Pesquisar</div>
+        </div>
+      `;
+    }
+
+
+    /**
+     * =========================================================================
+     * ETAPA -2: MONTAGEM FÍSICA DO COMPUTADOR (AVALIAÇÃO ORDENADA COM ANIMAÇÕES)
+     * =========================================================================
+     */
+    const ASSEMBLY_STEPS = [
+      { id: 'prep', short: 'Espaçadores e Espelho I/O', title: 'Preparar Gabinete', desc: 'Instale o espelho I/O e os 9 espaçadores ATX no gabinete.' },
+      { id: 'mobo', short: 'Placa-Mãe ATX', title: 'Instalar Placa-Mãe', desc: 'Encaixe a placa-mãe sobre os espaçadores alinhada ao espelho.' },
+      { id: 'ram', short: 'Memória RAM (A2 + B2)', title: 'Instalar Memória RAM', desc: 'Instale os pentes DDR5 nos slots A2 e B2 (Dual Channel).' },
+      { id: 'ssd', short: 'SSD M.2 NVMe', title: 'Instalar SSD M.2 NVMe', desc: 'Encaixe o SSD M.2 na placa-mãe e fixe com o parafuso.' },
+      { id: 'psu', short: 'Fonte ATX 650W', title: 'Instalar Fonte (PSU)', desc: 'Posicione a fonte no compartimento inferior do gabinete.' },
+      { id: 'atx24', short: 'Cabo ATX 24-Pinos', title: 'Conectar ATX 24-Pinos', desc: 'Conecte o cabo principal de 24 pinos na borda direita da placa.' },
+      { id: 'eps8', short: 'Cabo CPU 8-Pinos (4+4)', title: 'Conectar CPU_PWR 8P', desc: 'Conecte o cabo EPS 8-pinos no topo esquerdo da placa-mãe.' },
+      { id: 'fan', short: 'SYS_FAN e USB 3.0', title: 'Conectar Ventoinha e USB 3.0', desc: 'Ligue a ventoinha traseira em SYS_FAN e o USB 3.0 frontal.' },
+      { id: 'fpanel', short: 'Painel Frontal (F_PANEL)', title: 'Ligar Painel Frontal', desc: 'Conecte POWER SW, RESET SW e LEDs no bloco F_PANEL.' },
+      { id: 'psu_switch', short: 'Chave da Fonte (ON)', title: 'Ligar Chave da Fonte', desc: 'Mude a chave traseira da fonte para a posição I (ligada).' },
+      { id: 'power', short: 'Ligar Computador (Power)', title: 'Pressionar Botão Power', desc: 'Pressione o botão Power no topo do gabinete para iniciar o POST!' }
+    ];
+
+    let assemblyAudioCtx = null;
+    function playAssemblyTone(freq, dur, type = 'sine', vol = 0.06) {
+      try {
+        if (!assemblyAudioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          assemblyAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (!assemblyAudioCtx) return;
+        if (assemblyAudioCtx.state === 'suspended') assemblyAudioCtx.resume();
+        const osc = assemblyAudioCtx.createOscillator();
+        const g = assemblyAudioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, assemblyAudioCtx.currentTime);
+        g.gain.setValueAtTime(vol, assemblyAudioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, assemblyAudioCtx.currentTime + dur);
+        osc.connect(g);
+        g.connect(assemblyAudioCtx.destination);
+        osc.start();
+        osc.stop(assemblyAudioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function showAssemblyToast(msg, isError = false) {
+      const t = document.getElementById('assembly-toast');
+      const m = document.getElementById('assembly-toast-msg');
+      if (!t || !m) return;
+      m.textContent = msg;
+      t.className = `fixed bottom-4 right-4 z-[75] px-3.5 py-2.5 rounded-xl text-xs font-medium text-white shadow-xl flex items-center gap-2 max-w-sm ${
+        isError ? 'bg-rose-950 border border-rose-500/60' : 'bg-slate-800 border border-cyan-500/40'
+      }`;
+      t.classList.remove('hidden');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function shuffleAssemblySteps() {
+      const idx = ASSEMBLY_STEPS.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      state.assembly.shuffledOrder = idx;
+    }
+
+    function renderAssemblyScreen(container) {
+      const cur = state.assembly.currentStep;
+      const total = ASSEMBLY_STEPS.length;
+      const selId = state.assembly.selectedId;
+      const selObj = selId ? ASSEMBLY_STEPS.find(s => s.id === selId) : null;
+      const isPowered = cur >= total;
+
+      document.getElementById('badge-step').textContent = `Montagem Física (${cur}/${total})`;
+
+      const trayHtml = state.assembly.shuffledOrder.map(idx => {
+        const st = ASSEMBLY_STEPS[idx];
+        const done = idx < cur;
+        const isSel = selId === st.id;
+        return `
+          <button type="button" onclick="handleAssemblyTrayClick(${idx}, this)"
+            class="w-full text-left px-2.5 py-2 rounded-lg border text-xs flex items-center gap-2.5 transition ${
+              isSel
+                ? 'bg-cyan-500/20 border-cyan-400 text-white font-semibold ring-1 ring-cyan-400/50'
+                : done
+                ? 'bg-emerald-950/40 border-emerald-700/50 text-emerald-300'
+                : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-cyan-500/50 hover:bg-slate-900'
+            }">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-mono text-[10px] ${
+              done ? 'bg-emerald-500 text-slate-950 font-bold' : isSel ? 'bg-cyan-400 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
+            }">${done ? '✓' : '•'}</span>
+            <span class="truncate">${st.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-start fade-in">
+          <!-- Bandeja Embaralhada -->
+          <aside class="lg:col-span-3 flex flex-col gap-3 order-2 lg:order-1">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <div class="flex items-center justify-between mb-1">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-300">Bandeja de Peças (Embaralhada)</h2>
+                <span class="font-mono text-xs font-semibold text-cyan-400">${cur}/${total}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mb-2.5 leading-snug">
+                1. Escolha o próximo passo na ordem correta.<br/>2. Clique no local exato no gabinete/placa-mãe.
+              </p>
+              <div class="space-y-1.5 max-h-[380px] lg:max-h-[460px] overflow-y-auto pr-1">${trayHtml}</div>
+            </div>
+          </aside>
+
+          <!-- Bancada SVG Interativa -->
+          <section class="lg:col-span-6 order-1 lg:order-2 flex flex-col gap-3">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2 sm:p-4 assembly-grid-bg shadow-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/90 border border-slate-700 text-slate-200">
+                  <span class="w-2 h-2 rounded-full ${isPowered ? 'bg-emerald-400 animate-pulse' : selObj ? 'bg-cyan-400 animate-pulse' : 'bg-amber-400'}"></span>
+                  <span>${isPowered ? 'POST concluído! Avance para a BIOS' : selObj ? `"${selObj.short}" selecionado — clique no local no PC` : 'Selecione o próximo componente na bandeja'}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 font-semibold">Avaliação em Andamento</span>
+                  <button type="button" onclick="document.getElementById('fpanel-pinout-modal').classList.remove('hidden')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition">
+                    Pinagem F_PANEL
+                  </button>
+                </div>
+              </div>
+
+              <p class="sm:hidden text-[10px] text-slate-400 text-center mb-1">↔ Arraste para os lados para ver a bancada completa</p>
+              <div class="w-full overflow-x-auto sm:overflow-visible flex sm:justify-center">
+                <svg id="assemblySvg" onclick="handleAssemblySvgClick(event)" viewBox="0 0 760 580" class="w-full min-w-[620px] sm:min-w-0 max-w-[720px] shrink-0 sm:shrink h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="caseMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+                    <linearGradient id="pcbGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="60%" stop-color="#111827"/><stop offset="100%" stop-color="#090d16"/></linearGradient>
+                    <linearGradient id="psuGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+                    <linearGradient id="ramHeatsink" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+                  </defs>
+
+                  <g id="asm-case">
+                    <rect x="115" y="542" width="44" height="16" rx="4" fill="#334155"/>
+                    <rect x="575" y="542" width="44" height="16" rx="4" fill="#334155"/>
+                    <rect x="95" y="34" width="545" height="510" rx="14" fill="url(#caseMetal)" stroke="#475569" stroke-width="3"/>
+                    <rect x="118" y="56" width="498" height="466" rx="8" fill="#070b14" stroke="#1e293b" stroke-width="2"/>
+                    <rect x="495" y="20" width="122" height="16" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <circle cx="585" cy="28" r="11" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                    <circle cx="585" cy="28" r="8" fill="none" stroke="${isPowered ? '#22d3ee' : '#475569'}" stroke-width="2"/>
+                    <path d="M585 23 v4 M581.5 25 a4.5 4.5 0 1 0 7 0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="556" cy="28" r="2.5" fill="${isPowered ? '#f59e0b' : '#334155'}"/>
+                    <circle cx="536" cy="28" r="4" fill="#334155" stroke="#475569" stroke-width="1"/>
+                    <rect x="506" y="25" width="16" height="6" rx="1" fill="#0284c7" opacity="0.7"/>
+                    <text x="585" y="13" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600">BOTÃO POWER</text>
+
+                    <rect x="462" y="115" width="18" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                    <rect x="462" y="210" width="18" height="64" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                    <rect x="462" y="315" width="18" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                    <rect x="190" y="62" width="48" height="14" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                    <line x1="118" y1="402" x2="616" y2="402" stroke="#334155" stroke-width="2.5"/>
+                    <rect x="120" y="404" width="494" height="116" fill="#090e1a" opacity="0.85"/>
+                    <text x="604" y="424" text-anchor="end" fill="#475569" font-size="10" font-weight="600" letter-spacing="1">COMPARTIMENTO DA FONTE (PSU)</text>
+
+                    <g transform="translate(130, 95)">
+                      <rect x="0" y="0" width="66" height="66" rx="6" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+                      <circle cx="33" cy="33" r="27" fill="#070b14" stroke="#1e293b" stroke-width="1.5"/>
+                      <g class="${isPowered ? 'fan-spinning' : ''}">
+                        <circle cx="33" cy="33" r="7" fill="#334155"/>
+                        <path d="M33 26 C40 12, 52 14, 48 27 Z" fill="#475569"/>
+                        <path d="M40 33 C54 40, 52 52, 39 48 Z" fill="#475569"/>
+                        <path d="M33 40 C26 54, 14 52, 18 39 Z" fill="#475569"/>
+                        <path d="M26 33 C12 26, 14 14, 27 18 Z" fill="#475569"/>
+                      </g>
+                      <circle cx="33" cy="33" r="26" fill="none" stroke="${isPowered ? '#a855f7' : 'transparent'}" stroke-width="2.5"/>
+                    </g>
+                    <rect x="616" y="70" width="12" height="430" rx="4" fill="#1e293b" stroke="#334155"/>
+                    <g opacity="${cur >= 9 ? '0.15' : '0.85'}">
+                      <path d="M605 85 C585 160, 595 270, 565 365" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="5 3"/>
+                      <text x="562" y="382" fill="#34d399" font-size="9" font-weight="600" text-anchor="middle">Fios Painel</text>
+                    </g>
+                  </g>
+
+                  <!-- Step 1: Prep -->
+                  <g class="${cur >= 1 ? '' : 'hidden'}">
+                    <rect x="120" y="172" width="12" height="115" rx="2" fill="#64748b" stroke="#94a3b8" stroke-width="1"/>
+                    <rect x="122" y="182" width="8" height="14" fill="#0f172a"/><rect x="122" y="204" width="8" height="20" fill="#0284c7"/><rect x="122" y="232" width="8" height="18" fill="#0f172a"/>
+                    <circle cx="126" cy="264" r="3" fill="#22c55e"/><circle cx="126" cy="274" r="3" fill="#ec4899"/>
+                    <g fill="#f59e0b" stroke="#fbbf24" stroke-width="1">
+                      <circle cx="212" cy="95" r="4.5"/><circle cx="325" cy="95" r="4.5"/><circle cx="436" cy="95" r="4.5"/>
+                      <circle cx="212" cy="232" r="4.5"/><circle cx="325" cy="232" r="4.5"/><circle cx="436" cy="232" r="4.5"/>
+                      <circle cx="212" cy="370" r="4.5"/><circle cx="325" cy="370" r="4.5"/><circle cx="436" cy="370" r="4.5"/>
+                    </g>
+                  </g>
+
+                  <!-- Step 2: Motherboard -->
+                  <g class="${cur >= 2 ? (cur === 2 ? 'anim-board' : '') : 'hidden'}">
+                    <rect x="196" y="80" width="256" height="306" rx="6" fill="url(#pcbGrad)" stroke="#334155" stroke-width="2"/>
+                    <rect x="202" y="95" width="32" height="115" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="242" y="88" width="90" height="20" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+                    <rect x="210" y="84" width="26" height="10" rx="2" fill="#0f172a" stroke="#fb923c" stroke-width="1.5"/>
+                    <text x="223" y="81" text-anchor="middle" fill="#fb923c" font-size="7" font-weight="700">CPU_PWR</text>
+
+                    <g transform="translate(256, 126)">
+                      <rect x="0" y="0" width="76" height="76" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+                      <circle cx="38" cy="38" r="32" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+                      <g class="${isPowered ? 'fan-spinning' : ''}">
+                        <circle cx="38" cy="38" r="8" fill="#334155"/>
+                        <path d="M38 30 C46 14, 58 18, 53 32 Z" fill="#475569"/>
+                        <path d="M46 38 C62 46, 58 58, 44 53 Z" fill="#475569"/>
+                        <path d="M38 46 C30 62, 18 58, 23 44 Z" fill="#475569"/>
+                        <path d="M30 38 C14 30, 18 18, 32 23 Z" fill="#475569"/>
+                      </g>
+                      <circle cx="38" cy="38" r="30" fill="none" stroke="${isPowered ? '#22d3ee' : 'transparent'}" stroke-width="2"/>
+                      <text x="38" y="86" text-anchor="middle" fill="#64748b" font-size="7.5" font-weight="600">CPU + COOLER</text>
+                    </g>
+
+                    <g transform="translate(352, 114)">
+                      <rect x="0" y="0" width="8" height="96" rx="1.5" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+                      <rect x="13" y="0" width="8" height="96" rx="1.5" fill="#0f172a" stroke="#22d3ee" stroke-width="1.2"/>
+                      <rect x="26" y="0" width="8" height="96" rx="1.5" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+                      <rect x="39" y="0" width="8" height="96" rx="1.5" fill="#0f172a" stroke="#22d3ee" stroke-width="1.2"/>
+                      <text x="4" y="-4" text-anchor="middle" fill="#64748b" font-size="6.5">A1</text>
+                      <text x="17" y="-4" text-anchor="middle" fill="#22d3ee" font-size="6.5" font-weight="700">A2</text>
+                      <text x="30" y="-4" text-anchor="middle" fill="#64748b" font-size="6.5">B1</text>
+                      <text x="43" y="-4" text-anchor="middle" fill="#22d3ee" font-size="6.5" font-weight="700">B2</text>
+                    </g>
+
+                    <rect x="434" y="148" width="13" height="62" rx="2" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+                    <text x="440" y="143" text-anchor="middle" fill="#fbbf24" font-size="7" font-weight="700">ATX_24</text>
+
+                    <g transform="translate(245, 226)">
+                      <rect x="0" y="0" width="86" height="24" rx="2" fill="#070b14" stroke="#334155" stroke-width="1" stroke-dasharray="3 2"/>
+                      <rect x="78" y="3" width="6" height="18" rx="1" fill="#1e293b" stroke="#64748b"/>
+                      <circle cx="6" cy="12" r="2.5" fill="#94a3b8"/>
+                      <text x="42" y="15" text-anchor="middle" fill="#64748b" font-size="7" font-weight="600">M.2 NVMe</text>
+                    </g>
+
+                    <rect x="215" y="264" width="130" height="10" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+                    <rect x="362" y="272" width="54" height="54" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                    <text x="389" y="302" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">CHIPSET</text>
+
+                    <g transform="translate(425, 236)">
+                      <rect x="0" y="0" width="22" height="30" rx="3" fill="#090d16" stroke="#334155" stroke-width="1"/>
+                      <circle cx="6" cy="6" r="2" fill="${isPowered ? '#22c55e' : '#334155'}"/><text x="11" y="8" fill="#64748b" font-size="4.8">CPU</text>
+                      <circle cx="6" cy="13" r="2" fill="${isPowered ? '#22c55e' : '#334155'}"/><text x="11" y="15" fill="#64748b" font-size="4.8">RAM</text>
+                      <circle cx="6" cy="20" r="2" fill="${isPowered ? '#22c55e' : '#334155'}"/><text x="11" y="22" fill="#64748b" font-size="4.8">VGA</text>
+                      <circle cx="6" cy="27" r="2" fill="${isPowered ? '#22c55e' : '#334155'}"/><text x="11" y="28.5" fill="#64748b" font-size="4.8">BOOT</text>
+                    </g>
+
+                    <rect x="208" y="218" width="14" height="8" rx="1.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+                    <text x="216" y="236" text-anchor="middle" fill="#38bdf8" font-size="6.5" font-weight="700">SYS_FAN</text>
+                    <rect x="434" y="280" width="12" height="28" rx="2" fill="#0284c7" stroke="#38bdf8" stroke-width="1.2"/>
+                    <text x="427" y="297" text-anchor="end" fill="#38bdf8" font-size="6.5" font-weight="600">USB3</text>
+
+                    <rect x="392" y="366" width="38" height="14" rx="2" fill="#0f172a" stroke="#10b981" stroke-width="1.6"/>
+                    <text x="411" y="362" text-anchor="middle" fill="#34d399" font-size="7" font-weight="700">F_PANEL</text>
+                    <circle cx="388" cy="340" r="3" fill="${cur >= 10 ? '#22c55e' : '#334155'}"/>
+                  </g>
+
+                  <!-- Step 3: RAM -->
+                  <g class="${cur >= 3 ? (cur === 3 ? 'anim-ram' : '') : 'hidden'}" transform="translate(364, 113)">
+                    <rect x="0" y="0" width="10" height="98" rx="2" fill="url(#ramHeatsink)" stroke="#64748b" stroke-width="1.2"/>
+                    <rect x="3" y="4" width="4" height="90" rx="1" fill="${isPowered ? '#22d3ee' : '#475569'}"/>
+                    <rect x="26" y="0" width="10" height="98" rx="2" fill="url(#ramHeatsink)" stroke="#64748b" stroke-width="1.2"/>
+                    <rect x="29" y="4" width="4" height="90" rx="1" fill="${isPowered ? '#22d3ee' : '#475569'}"/>
+                  </g>
+
+                  <!-- Step 4: SSD M.2 -->
+                  <g class="${cur >= 4 ? (cur === 4 ? 'anim-ssd' : '') : 'hidden'}" transform="translate(245, 227)">
+                    <rect x="0" y="0" width="80" height="22" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                    <rect x="14" y="4" width="46" height="14" rx="1.5" fill="#1e293b"/>
+                    <text x="37" y="13.5" text-anchor="middle" fill="#38bdf8" font-size="6.5" font-weight="700">NVMe SSD</text>
+                    <circle cx="5" cy="11" r="2.8" fill="#e2e8f0" stroke="#475569" stroke-width="0.8"/>
+                  </g>
+
+                  <!-- Step 5: PSU -->
+                  <g class="${cur >= 5 ? (cur === 5 ? 'anim-psu' : '') : 'hidden'}" transform="translate(132, 418)">
+                    <rect x="0" y="0" width="160" height="92" rx="6" fill="url(#psuGrad)" stroke="#475569" stroke-width="2"/>
+                    <rect x="14" y="14" width="84" height="64" rx="4" fill="#090d16" stroke="#334155"/>
+                    <text x="56" y="42" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">650W 80+</text>
+                    <text x="56" y="57" text-anchor="middle" fill="#f59e0b" font-size="8.5" font-weight="600">FONTE ATX</text>
+                    <rect x="114" y="16" width="32" height="16" rx="2" fill="#020617" stroke="#fbbf24" stroke-width="1.2"/>
+                    <rect x="114" y="38" width="22" height="14" rx="2" fill="#020617" stroke="#fb923c" stroke-width="1.2"/>
+                    <rect x="114" y="58" width="22" height="14" rx="2" fill="#020617" stroke="#64748b" stroke-width="1.2"/>
+                    <rect x="-8" y="34" width="10" height="24" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                    <rect x="-6" y="${cur >= 10 ? '36' : '46'}" width="6" height="9" rx="1" fill="${cur >= 10 ? '#22c55e' : '#ef4444'}"/>
+                  </g>
+
+                  <!-- Cables Steps 6..9 -->
+                  <g class="${cur >= 6 ? '' : 'hidden'}">
+                    <path d="M278 442 C390 442, 482 420, 482 260 C482 195, 472 179, 447 179" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linecap="round" class="${cur === 6 ? 'cable-animated' : ''}"/>
+                    <rect x="438" y="152" width="12" height="54" rx="2" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
+                  </g>
+                  <g class="${cur >= 7 ? '' : 'hidden'}">
+                    <path d="M268 463 C350 475, 505 470, 505 220 C505 70, 250 64, 223 84" fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round" class="${cur === 7 ? 'cable-animated' : ''}"/>
+                    <rect x="212" y="83" width="22" height="10" rx="2" fill="#ea580c" stroke="#ffedd5" stroke-width="1"/>
+                  </g>
+                  <g class="${cur >= 8 ? '' : 'hidden'}">
+                    <path d="M163 161 C163 195, 185 222, 208 222" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" class="${cur === 8 ? 'cable-animated' : ''}"/>
+                    <path d="M605 140 C560 220, 505 294, 446 294" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" class="${cur === 8 ? 'cable-animated' : ''}"/>
+                    <rect x="436" y="282" width="11" height="24" rx="1.5" fill="#0ea5e9"/>
+                  </g>
+                  <g class="${cur >= 9 ? '' : 'hidden'}">
+                    <path d="M605 88 C580 205, 555 373, 430 373" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" class="${cur === 9 ? 'cable-animated' : ''}"/>
+                    <rect x="394" y="367" width="34" height="12" rx="1.5" fill="#059669" stroke="#a7f3d0" stroke-width="1"/>
+                  </g>
+
+                  <!-- Hotspots -->
+                  <g class="exam-hotspot ${cur === 0 ? '' : 'hidden'}" data-target="prep"><rect x="195" y="80" width="255" height="305" rx="6" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur === 1 ? '' : 'hidden'}" data-target="mobo"><rect x="196" y="80" width="256" height="306" rx="8" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 2 ? '' : 'hidden'}" data-target="ram"><rect x="350" y="108" width="54" height="108" rx="4" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 2 ? '' : 'hidden'}" data-target="ssd"><rect x="240" y="220" width="96" height="36" rx="4" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot" data-target="psu"><rect x="132" y="418" width="160" height="92" rx="6" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 2 ? '' : 'hidden'}" data-target="atx24"><rect x="426" y="140" width="30" height="76" rx="4" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 2 ? '' : 'hidden'}" data-target="eps8"><rect x="202" y="76" width="42" height="24" rx="4" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 2 ? '' : 'hidden'}" data-target="fan"><rect x="198" y="210" width="34" height="26" rx="4" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 2 ? '' : 'hidden'}" data-target="fpanel"><rect x="384" y="356" width="54" height="30" rx="4" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot ${cur >= 5 ? '' : 'hidden'}" data-target="psu_switch"><circle cx="128" cy="464" r="20" fill="transparent" stroke="transparent"/></g>
+                  <g class="exam-hotspot" data-target="power"><circle cx="585" cy="28" r="18" fill="transparent" stroke="transparent"/></g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- POST OK Banner -> Entrar na BIOS -->
+            ${isPowered ? `
+              <div class="bg-slate-900 border border-emerald-500/50 rounded-xl p-4 shadow-lg fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="font-mono text-xs text-emerald-300 space-y-0.5">
+                  <div class="text-white font-bold">POST CONCLUÍDO (1x BEEP OK) — Hardware Inicializado</div>
+                  <div>CPU, 8GB DDR4/DDR5 Dual Channel, NVMe M.2 e Painel Frontal operacionais.</div>
+                </div>
+                <button type="button" onclick="proceedFromAssemblyToBios()" class="px-5 py-2.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shrink-0 shadow-lg">
+                  Entrar na BIOS Setup (DEL) →
+                </button>
+              </div>
+            ` : ''}
+          </section>
+
+          <!-- Painel Direito: Instruções & F_PANEL -->
+          <aside class="lg:col-span-3 order-3 flex flex-col gap-3">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  ${isPowered ? 'FINALIZADO' : `ETAPA ${cur + 1} DE ${total}`}
+                </span>
+                <span class="text-[11px] text-slate-400">Montagem Física</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white">
+                ${isPowered ? 'Computador Ligado!' : selObj ? `Instalar: ${selObj.short}` : 'Escolha o Próximo Passo'}
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                ${isPowered
+                  ? 'Todas as peças e cabos foram instalados na ordem correta. Clique em "Entrar na BIOS Setup (DEL)" para configurar o boot.'
+                  : selObj
+                  ? 'Sequência correta! Agora clique no local exato dentro do gabinete ou placa-mãe para encaixar/conectar.'
+                  : 'Selecione na bandeja à esquerda qual componente ou cabo deve ser instalado neste momento.'}
+              </p>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-400">
+                <strong class="text-amber-300 block mb-0.5">Critério da Avaliação:</strong>
+                Cada erro de ordem na bandeja ou de encaixe no gabinete desconta <strong>5 pontos</strong> da nota geral (0–100).
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-semibold text-emerald-300">Esquema F_PANEL (9 Pinos)</h4>
+                <span class="font-mono text-[10px] text-slate-500">JFP1</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1 text-center font-mono text-[9px] bg-slate-950 p-2 rounded-lg border border-slate-800">
+                <div class="bg-emerald-950/60 border border-emerald-500/40 rounded p-1 text-emerald-300"><div class="font-bold">2</div><div>PLED+</div></div>
+                <div class="bg-emerald-950/60 border border-emerald-500/40 rounded p-1 text-emerald-300"><div class="font-bold">4</div><div>PLED-</div></div>
+                <div class="bg-cyan-950/70 border border-cyan-400/50 rounded p-1 text-cyan-300"><div class="font-bold">6</div><div>PW_SW</div></div>
+                <div class="bg-cyan-950/70 border border-cyan-400/50 rounded p-1 text-cyan-300"><div class="font-bold">8</div><div>PW_SW</div></div>
+                <div class="bg-slate-900 border border-slate-800 rounded p-1 text-slate-600 flex items-center justify-center">NC</div>
+                <div class="bg-amber-950/50 border border-amber-500/40 rounded p-1 text-amber-300"><div class="font-bold">1</div><div>HDD+</div></div>
+                <div class="bg-amber-950/50 border border-amber-500/40 rounded p-1 text-amber-300"><div class="font-bold">3</div><div>HDD-</div></div>
+                <div class="bg-rose-950/50 border border-rose-500/40 rounded p-1 text-rose-300"><div class="font-bold">5</div><div>RST</div></div>
+                <div class="bg-rose-950/50 border border-rose-500/40 rounded p-1 text-rose-300"><div class="font-bold">7</div><div>RST</div></div>
+                <div class="bg-slate-800/70 border border-slate-700 rounded p-1 text-slate-400"><div class="font-bold">9</div><div>KEY</div></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function handleAssemblyTrayClick(idx, btnEl) {
+      if (state.quiz.activeQuestion) return;
+      if (state.assembly.currentStep >= ASSEMBLY_STEPS.length) return;
+      if (idx < state.assembly.currentStep) return;
+
+      if (idx === state.assembly.currentStep) {
+        state.assembly.selectedId = ASSEMBLY_STEPS[idx].id;
+        playAssemblyTone(440, 0.05, 'sine', 0.05);
+        renderStep();
+      } else {
+        btnEl.classList.remove('shake-error');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('shake-error');
+        state.assembly.errors++;
+        const reason = `Tentou "${ASSEMBLY_STEPS[idx].short}" fora da ordem (esperado: "${ASSEMBLY_STEPS[state.assembly.currentStep].short}").`;
+        recordAudit('0. Montagem Física (PC)', 'error', reason, 5);
+        playAssemblyTone(160, 0.14, 'sawtooth', 0.05);
+        showAssemblyToast(`Ordem incorreta! (-5 pts) Pense no que precisa ser feito antes.`, true);
+        renderStep();
+      }
+    }
+
+    function handleAssemblySvgClick(e) {
+      if (state.quiz.activeQuestion) return;
+      const targetEl = e.target.closest('[data-target]');
+      if (!targetEl) return;
+      const targetId = targetEl.getAttribute('data-target');
+      const cur = state.assembly.currentStep;
+      if (cur >= ASSEMBLY_STEPS.length) return;
+
+      const expected = ASSEMBLY_STEPS[cur].id;
+      if (!state.assembly.selectedId) {
+        state.assembly.errors++;
+        recordAudit('0. Montagem Física (PC)', 'error', 'Clicou no gabinete sem selecionar o componente na bandeja.', 5);
+        playAssemblyTone(160, 0.14, 'sawtooth', 0.05);
+        showAssemblyToast('Selecione primeiro o componente na bandeja à esquerda! (-5 pts)', true);
+        renderStep();
+        return;
+      }
+
+      if (targetId === expected && state.assembly.selectedId === expected) {
+        state.assembly.selectedId = null;
+        state.assembly.currentStep++;
+        if (state.assembly.currentStep === 2) maybeTriggerQuiz(1);
+        if (state.assembly.currentStep === 9) maybeTriggerQuiz(2);
+        if (expected === 'power') {
+          setTimeout(() => playAssemblyTone(880, 0.16, 'square', 0.06), 160);
+          state.assembly.completed = true;
+          recordAudit(
+            '0. Montagem Física (PC)',
+            'ok',
+            `Concluiu os 11 passos da montagem até o Power/POST (${state.assembly.errors} erro(s) durante a montagem).`,
+            0
+          );
+        } else {
+          playAssemblyTone(520, 0.07, 'triangle', 0.07);
+        }
+        renderStep();
+      } else {
+        state.assembly.errors++;
+        recordAudit('0. Montagem Física (PC)', 'error', `Clicou no local errado ao instalar "${ASSEMBLY_STEPS[cur].short}".`, 5);
+        playAssemblyTone(160, 0.14, 'sawtooth', 0.05);
+        showAssemblyToast(`Local incorreto no gabinete/placa-mãe! (-5 pts)`, true);
+        renderStep();
+      }
+    }
+
+    function proceedFromAssemblyToBios() {
+      goToStep(-1);
+    }
+
+
+    /**
+     * =========================================================================
+     * 5 PERGUNTAS DE MÚLTIPLA ESCOLHA (LISTA SUSPENSA - NÍVEL MÉDIO)
+     * =========================================================================
+     */
+    const QUIZ_QUESTIONS = {
+      1: {
+        num: 1,
+        topic: 'Montagem • Memória RAM',
+        question: 'Ao instalar dois módulos de memória RAM em uma placa-mãe com 4 slots (A1, A2, B1, B2) para ativar o modo Dual Channel, qual é a configuração mais recomendada pela maioria dos fabricantes?',
+        options: [
+          'A) Instalar nos slots A1 e A2 (adjacentes)',
+          'B) Instalar nos slots A2 e B2 (alternados)',
+          'C) Instalar ambos em um único canal (B1 e B2)',
+          'D) Instalar apenas um módulo no slot A1 e deixar o outro fora'
+        ],
+        correctIndex: 1,
+        explanation: 'Os slots alternados (A2 e B2) conectam cada módulo a um canal independente da controladora de memória, ativando o Dual Channel.'
+      },
+      2: {
+        num: 2,
+        topic: 'Montagem • Painel Frontal (F_PANEL)',
+        question: 'Na ligação dos cabos do painel frontal do gabinete (F_PANEL) na placa-mãe, qual afirmação está tecnicamente correta sobre a polaridade dos fios?',
+        options: [
+          'A) Todos os cabos, inclusive POWER SW e RESET SW, queimam a placa se invertidos',
+          'B) Apenas POWER LED e HDD LED exigem polaridade (+ e -); POWER SW e RESET SW funcionam em qualquer sentido',
+          'C) Nenhum conector do painel frontal possui polaridade definida',
+          'D) O cabo POWER SW deve ser conectado obrigatoriamente na porta USB 3.0'
+        ],
+        correctIndex: 1,
+        explanation: 'Botões (POWER SW e RESET SW) apenas fecham um contato momentâneo sem polaridade, enquanto os LEDs são diodos que precisam do positivo (+) e negativo (-) corretos.'
+      },
+      3: {
+        num: 3,
+        topic: 'BIOS/UEFI • Tabela de Partição',
+        question: 'Para instalar o Windows 11 em um SSD NVMe utilizando o modo UEFI nativo com suporte a discos maiores que 2 TB e Inicialização Segura, qual esquema de particionamento deve ser utilizado?',
+        options: [
+          'A) FAT32',
+          'B) MBR (Master Boot Record)',
+          'C) GPT (GUID Partition Table)',
+          'D) NTFS Estendido'
+        ],
+        correctIndex: 2,
+        explanation: 'O padrão UEFI do Windows 11 exige a tabela de partições GPT, que suporta discos acima de 2 TB, múltiplas partições primárias e Secure Boot.'
+      },
+      4: {
+        num: 4,
+        topic: 'Formatação • Gerenciamento de Disco',
+        question: 'Durante uma formatação limpa na tela "Onde você quer instalar o Windows?", qual é a diferença prática entre "Formatar" e "Excluir" as partições antigas do SSD?',
+        options: [
+          'A) Formatar apaga os dados mantendo a partição existente, enquanto Excluir remove a partição e libera espaço não alocado',
+          'B) Excluir danifica fisicamente o SSD e impede novas gravações',
+          'C) Formatar cria automaticamente uma nova partição EFI de 100 MB',
+          'D) Não há diferença técnica entre as duas operações'
+        ],
+        correctIndex: 0,
+        explanation: 'Na instalação limpa, excluir todas as partições antigas do disco de destino deixa apenas "Espaço não alocado", permitindo que o instalador crie a estrutura UEFI/GPT correta do zero.'
+      },
+      5: {
+        num: 5,
+        topic: 'Windows 11 • OOBE Offline',
+        question: 'Ao executar o comando "oobe\\bypassnro" no Prompt de Comando durante a configuração inicial (OOBE) do Windows 11, qual comportamento é habilitado após o reinício?',
+        options: [
+          'A) Ativação automática vitalícia da licença do Windows 11 Pro',
+          'B) A opção "Não tenho internet" na tela de rede para criar uma conta local offline',
+          'C) Download automático de todos os drivers sem conexão com a internet',
+          'D) Conversão automática do disco de GPT para MBR'
+        ],
+        correctIndex: 1,
+        explanation: 'O script oobe\\bypassnro libera o link "Não tenho internet", permitindo avançar com a configuração limitada e criar um usuário local sem conta Microsoft.'
+      }
+    };
+
+    function maybeTriggerQuiz(qId) {
+      if (state.quiz.asked[qId]) return;
+      const q = QUIZ_QUESTIONS[qId];
+      if (!q) return;
+      state.quiz.asked[qId] = true;
+      state.quiz.activeQuestion = q;
+
+      document.getElementById('quiz-badge').textContent = `Pergunta ${q.num} de 5`;
+      document.getElementById('quiz-topic').textContent = q.topic;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const sel = document.getElementById('quiz-select');
+      sel.disabled = false;
+      sel.innerHTML = '<option value="">-- Escolha uma alternativa na lista suspensa --</option>';
+      q.options.forEach((opt, idx) => {
+        const o = document.createElement('option');
+        o.value = String(idx);
+        o.textContent = opt;
+        sel.appendChild(o);
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.add('hidden');
+      fb.innerHTML = '';
+
+      const confirmBtn = document.getElementById('quiz-confirm-btn');
+      confirmBtn.classList.remove('hidden');
+      confirmBtn.disabled = true;
+      document.getElementById('quiz-continue-btn').classList.add('hidden');
+
+      document.getElementById('quiz-dropdown-overlay').classList.remove('hidden');
+    }
+
+    function onQuizSelectChange() {
+      const val = document.getElementById('quiz-select').value;
+      document.getElementById('quiz-confirm-btn').disabled = (val === '');
+    }
+
+    function submitQuizAnswer() {
+      const q = state.quiz.activeQuestion;
+      if (!q) return;
+      const sel = document.getElementById('quiz-select');
+      if (sel.value === '') return;
+
+      const chosenIdx = parseInt(sel.value, 10);
+      const isCorrect = chosenIdx === q.correctIndex;
+
+      state.quiz.answers.push({
+        num: q.num,
+        topic: q.topic,
+        question: q.question,
+        chosenText: q.options[chosenIdx],
+        correctText: q.options[q.correctIndex],
+        explanation: q.explanation,
+        isCorrect
+      });
+
+      if (isCorrect) {
+        state.quiz.correctCount++;
+        recordAudit(`Questão ${q.num}/5 (${q.topic})`, 'ok', `Acertou: ${q.options[chosenIdx]}`, 0);
+      } else {
+        recordAudit(`Questão ${q.num}/5 (${q.topic})`, 'error', `Errou ao marcar "${q.options[chosenIdx]}".`, 5);
+      }
+
+      // Som neutro de confirmação (sem revelar acerto/erro) e fecha o bloqueio
+      playAssemblyTone(480, 0.06, 'sine', 0.05);
+      closeQuizDropdown();
+      showAssemblyToast('Resposta registrada! O gabarito será exibido ao final da avaliação.');
+    }
+
+    function closeQuizDropdown() {
+      state.quiz.activeQuestion = null;
+      document.getElementById('quiz-dropdown-overlay').classList.add('hidden');
+    }
+
+    window.onload = init;
+
+
+  </script>
+</body>
+</html>
